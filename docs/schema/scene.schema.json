@@ -1,0 +1,1303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://relanim.local/schema/scene.schema.json",
+  "title": "relanim Scene DSL v0.1 (scene + layout layers)",
+  "description": "场景层（实体=类型+内容+风格，无坐标）+ 布局层（关系原语）。零绝对坐标。",
+  "type": "object",
+  "required": [
+    "version",
+    "canvas",
+    "entities"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "enum": [
+        "0.1"
+      ]
+    },
+    "meta": {
+      "$ref": "#/$defs/meta"
+    },
+    "canvas": {
+      "$ref": "#/$defs/canvas"
+    },
+    "regions": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/region"
+      }
+    },
+    "entities": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "$ref": "#/$defs/entity"
+      },
+      "description": "DSL 侧设计约束：限制模型输出规模以保 token 效率。**不代表引擎能力上限** —— 引擎实测 30 实体 median 1.8ms（上限 50ms）。见 ADR-0010 §5"
+    },
+    "relations": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/relation"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/check"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "sizeToken": {
+      "enum": [
+        "none",
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ]
+    },
+    "colorToken": {
+      "enum": [
+        "primary",
+        "secondary",
+        "accent",
+        "muted",
+        "success",
+        "warning",
+        "danger",
+        "bg",
+        "fg",
+        "none"
+      ]
+    },
+    "strength": {
+      "enum": [
+        "required",
+        "strong",
+        "medium",
+        "weak"
+      ]
+    },
+    "direction": {
+      "enum": [
+        "left",
+        "right",
+        "above",
+        "below"
+      ]
+    },
+    "axis": {
+      "enum": [
+        "x",
+        "y",
+        "both"
+      ]
+    },
+    "edge": {
+      "enum": [
+        "left",
+        "right",
+        "top",
+        "bottom",
+        "center_x",
+        "center_y",
+        "baseline"
+      ]
+    },
+    "distributeMode": {
+      "enum": [
+        "even",
+        "between"
+      ]
+    },
+    "overlapMode": {
+      "enum": [
+        "any",
+        "center",
+        "edge"
+      ]
+    },
+    "dimension": {
+      "enum": [
+        "width",
+        "height",
+        "both",
+        "area"
+      ]
+    },
+    "angle": {
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        {
+          "enum": [
+            "N",
+            "NE",
+            "E",
+            "SE",
+            "S",
+            "SW",
+            "W",
+            "NW"
+          ]
+        }
+      ]
+    },
+    "length": {
+      "oneOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "$ref": "#/$defs/sizeToken"
+        }
+      ]
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "canvas": {
+      "type": "object",
+      "required": [
+        "aspect"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "aspect": {
+          "enum": [
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:2",
+            "1:1",
+            "21:9"
+          ]
+        },
+        "background": {
+          "$ref": "#/$defs/colorToken",
+          "default": "bg"
+        },
+        "safe_area": {
+          "$ref": "#/$defs/length",
+          "default": "md"
+        }
+      }
+    },
+    "region": {
+      "type": "object",
+      "required": [
+        "anchor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "anchor": {
+          "enum": [
+            "top",
+            "bottom",
+            "left",
+            "right",
+            "center",
+            "top-left",
+            "top-right",
+            "bottom-left",
+            "bottom-right"
+          ]
+        },
+        "coverage": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "default": 1
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pad": {
+          "$ref": "#/$defs/length",
+          "default": "md"
+        },
+        "flow": {
+          "enum": [
+            "row",
+            "column",
+            "grid"
+          ]
+        },
+        "cols": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "font_size": {
+          "enum": [
+            "xs",
+            "sm",
+            "md",
+            "lg",
+            "xl",
+            "2xl",
+            "3xl",
+            "4xl"
+          ],
+          "default": "md"
+        },
+        "weight": {
+          "enum": [
+            "light",
+            "regular",
+            "medium",
+            "bold"
+          ],
+          "default": "regular"
+        },
+        "align": {
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ],
+          "default": "left"
+        },
+        "color": {
+          "$ref": "#/$defs/colorToken",
+          "default": "fg"
+        },
+        "fill": {
+          "$ref": "#/$defs/colorToken"
+        },
+        "stroke": {
+          "$ref": "#/$defs/colorToken"
+        },
+        "radius": {
+          "enum": [
+            "none",
+            "sm",
+            "md",
+            "lg",
+            "full"
+          ],
+          "default": "none"
+        },
+        "elevation": {
+          "enum": [
+            "none",
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "none"
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 1
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "content"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "enum": [
+            "text",
+            "rect",
+            "circle",
+            "polygon",
+            "line",
+            "arrow",
+            "image",
+            "icon",
+            "badge",
+            "progress",
+            "chart",
+            "group"
+          ]
+        },
+        "content": {
+          "type": "object"
+        },
+        "style": {
+          "$ref": "#/$defs/style"
+        },
+        "region": {
+          "$ref": "#/$defs/id"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "hidden": {
+          "type": "boolean",
+          "description": "锚点/参考实体：**同时退出布局与关系断言**（如 radial 的圆心参考、只作 target 的虚拟框）。**不是**「暂时不显示」——可见性由时间轴的 enter/exit/opacity 表达；布局是最终构图的静态快照，不随时间 t 变。见 ADR-0013"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "text"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "content": {
+                "$ref": "#/$defs/content_text"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "rect"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "content": {
+                "$ref": "#/$defs/content_rect"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "circle"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "content": {
+                "$ref": "#/$defs/content_circle"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "polygon"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "content": {
+                "$ref": "#/$defs/content_polygon"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "line"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "content": {
+                "$ref": "#/$defs/content_line"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "arrow"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "content": {
+                "$ref": "#/$defs/content_arrow"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "image"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "content": {
+                "$ref": "#/$defs/content_image"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "icon"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "content": {
+                "$ref": "#/$defs/content_icon"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "badge"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "content": {
+                "$ref": "#/$defs/content_badge"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "progress"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "content": {
+                "$ref": "#/$defs/content_progress"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "chart"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "content": {
+                "$ref": "#/$defs/content_chart"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "group"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "content": {
+                "$ref": "#/$defs/content_group"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "content_text": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "enum": [
+            "plain",
+            "markdown"
+          ]
+        }
+      }
+    },
+    "content_rect": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rounding": {
+          "enum": [
+            "none",
+            "sm",
+            "md",
+            "lg",
+            "full"
+          ]
+        }
+      }
+    },
+    "content_circle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 4
+        }
+      }
+    },
+    "content_polygon": {
+      "type": "object",
+      "required": [
+        "sides"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sides": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 12
+        },
+        "rotation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        }
+      }
+    },
+    "content_line": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "orientation": {
+          "enum": [
+            "horizontal",
+            "vertical"
+          ]
+        },
+        "thickness": {
+          "enum": [
+            "thin",
+            "md",
+            "thick"
+          ]
+        },
+        "dashed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "content_arrow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "head": {
+          "enum": [
+            "end",
+            "both",
+            "none"
+          ]
+        },
+        "style": {
+          "enum": [
+            "straight",
+            "curved",
+            "elbow"
+          ]
+        }
+      }
+    },
+    "content_image": {
+      "type": "object",
+      "required": [
+        "src"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "src": {
+          "type": "string",
+          "pattern": "^data:image\\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]+$",
+          "minLength": 1,
+          "description": "只接受内联 data:image/…;base64,…（单文件 HTML 不能外链，见 ADR-0008 / ADR-0025 §2.3）。文件路径与 http(s) URL 会被 schema 判错，不会静默渲染成占位图。"
+        },
+        "fit": {
+          "enum": [
+            "cover",
+            "contain",
+            "fill"
+          ],
+          "default": "cover",
+          "description": "渲染层的 preserveAspectRatio：cover = xMidYMid slice · contain = xMidYMid meet · fill = none"
+        },
+        "alt": {
+          "type": "string"
+        }
+      }
+    },
+    "content_icon": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "set": {
+          "enum": [
+            "outline",
+            "fill",
+            "solid"
+          ]
+        }
+      }
+    },
+    "content_badge": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tone": {
+          "$ref": "#/$defs/colorToken",
+          "default": "muted"
+        }
+      }
+    },
+    "content_progress": {
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "show_label": {
+          "type": "boolean"
+        }
+      }
+    },
+    "content_chart": {
+      "type": "object",
+      "required": [
+        "kind",
+        "data"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "bar",
+            "line",
+            "pie"
+          ]
+        },
+        "data": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number"
+          }
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "content_group": {
+      "type": "object",
+      "required": [
+        "children"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "children": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "relation": {
+      "type": "object",
+      "required": [
+        "primitive"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "primitive": {
+          "enum": [
+            "relative_to",
+            "inside",
+            "centered",
+            "aligned",
+            "distributed",
+            "overlaps",
+            "sized_like",
+            "radial",
+            "on_path"
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/id"
+        },
+        "subjects": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "target": {
+          "$ref": "#/$defs/id"
+        },
+        "region": {
+          "$ref": "#/$defs/id"
+        },
+        "strength": {
+          "$ref": "#/$defs/strength",
+          "default": "strong"
+        },
+        "params": {
+          "type": "object"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "primitive"
+            ],
+            "properties": {
+              "primitive": {
+                "const": "relative_to"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "subject",
+              "params"
+            ],
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_relative_to"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "primitive"
+            ],
+            "properties": {
+              "primitive": {
+                "const": "inside"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "subject"
+            ],
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_inside"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "primitive"
+            ],
+            "properties": {
+              "primitive": {
+                "const": "centered"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "subject"
+            ],
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_centered"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "primitive"
+            ],
+            "properties": {
+              "primitive": {
+                "const": "aligned"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "subject",
+              "target",
+              "params"
+            ],
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_aligned"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "primitive"
+            ],
+            "properties": {
+              "primitive": {
+                "const": "distributed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "subjects",
+              "params"
+            ],
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_distributed"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "primitive"
+            ],
+            "properties": {
+              "primitive": {
+                "const": "overlaps"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "subject",
+              "target"
+            ],
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_overlaps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "primitive"
+            ],
+            "properties": {
+              "primitive": {
+                "const": "sized_like"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "subject",
+              "target"
+            ],
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_sized_like"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "primitive"
+            ],
+            "properties": {
+              "primitive": {
+                "const": "radial"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "subject",
+              "target",
+              "params"
+            ],
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_radial"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "primitive"
+            ],
+            "properties": {
+              "primitive": {
+                "const": "on_path"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "subject",
+              "params"
+            ],
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_on_path"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "params_relative_to": {
+      "type": "object",
+      "required": [
+        "direction"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "$ref": "#/$defs/direction"
+        },
+        "gap": {
+          "$ref": "#/$defs/length",
+          "default": "md"
+        }
+      }
+    },
+    "params_inside": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "margin": {
+          "$ref": "#/$defs/length",
+          "default": "sm"
+        }
+      }
+    },
+    "params_centered": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "axis": {
+          "$ref": "#/$defs/axis",
+          "default": "both"
+        }
+      }
+    },
+    "params_aligned": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "edge": {
+          "$ref": "#/$defs/edge",
+          "default": "center_x"
+        },
+        "offset": {
+          "type": "number",
+          "default": 0
+        }
+      }
+    },
+    "params_distributed": {
+      "type": "object",
+      "required": [
+        "axis"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "axis": {
+          "$ref": "#/$defs/axis"
+        },
+        "mode": {
+          "$ref": "#/$defs/distributeMode",
+          "default": "even"
+        },
+        "gap": {
+          "$ref": "#/$defs/length"
+        },
+        "anchors": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "params_overlaps": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/overlapMode",
+          "default": "any"
+        },
+        "min_overlap": {
+          "$ref": "#/$defs/length",
+          "default": 0,
+          "description": "最小交叠量（主轴方向的交叠长度）。0 或缺省 = 相切即满足（向后兼容）。主轴：mode=edge 固定 x；否则取首次求解后交叠更短的一轴（并列取 x）。见 ADR-0010 §2 / ADR-0025 §2.1"
+        }
+      }
+    },
+    "params_sized_like": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dimension": {
+          "$ref": "#/$defs/dimension",
+          "default": "both"
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1
+        }
+      }
+    },
+    "params_radial": {
+      "type": "object",
+      "required": [
+        "distance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "angle": {
+          "$ref": "#/$defs/angle",
+          "default": "E"
+        },
+        "distance": {
+          "$ref": "#/$defs/length"
+        }
+      }
+    },
+    "params_on_path": {
+      "type": "object",
+      "required": [
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "path": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "enum": [
+            "no_overlap",
+            "min_gap",
+            "within",
+            "density",
+            "contains"
+          ]
+        },
+        "subjects": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "subject": {
+          "$ref": "#/$defs/id"
+        },
+        "region": {
+          "$ref": "#/$defs/id"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number",
+          "description": "上限。type=density 时表示**区域内实体数上限（计数口径）** —— 这是场景作者的静态断言，引擎无法通过缩放改变它；视觉降级由 region.capacity 驱动。二者职责不同，见 ADR-0010 §3"
+        }
+      }
+    }
+  }
+}

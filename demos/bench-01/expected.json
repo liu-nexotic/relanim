@@ -1,0 +1,61 @@
+{
+  "bench": "bench-01",
+  "version": "0.1",
+  "generated_by": "scripts/gen-expected.mjs",
+  "derived_from": "demos/bench-01/scene.json 的 relations[] + entities[].region + content.children（**不读求解坐标**）",
+  "legend": {
+    "L": "a 在 b 左侧（水平分离）",
+    "R": "a 在 b 右侧（水平分离）",
+    "A": "a 在 b 上方（垂直分离）",
+    "B": "a 在 b 下方（垂直分离）",
+    "UL": "a 在 b 左上",
+    "UR": "a 在 b 右上",
+    "DL": "a 在 b 左下",
+    "DR": "a 在 b 右下",
+    "I": "a 内含于 b",
+    "C": "a 包含 b（b 内含于 a）",
+    "O": "相交但互不包含",
+    "-": "自身（对角线）",
+    "*": "未断言：声明的关系不足以确定这一格",
+    "L*": "水平左侧已确定，垂直未断言（接受 L / UL / DL）",
+    "R*": "水平右侧已确定，垂直未断言（接受 R / UR / DR）",
+    "A*": "垂直在上已确定，水平未断言（接受 A / UL / UR）",
+    "B*": "垂直在下已确定，水平未断言（接受 B / DL / DR）"
+  },
+  "entity_order": [
+    "title",
+    "item1",
+    "item2",
+    "item3"
+  ],
+  "matrix": {
+    "title": {
+      "title": "-",
+      "item1": "A*",
+      "item2": "A*",
+      "item3": "A*"
+    },
+    "item1": {
+      "title": "B*",
+      "item1": "-",
+      "item2": "A",
+      "item3": "A"
+    },
+    "item2": {
+      "title": "B*",
+      "item1": "B",
+      "item2": "-",
+      "item3": "A*"
+    },
+    "item3": {
+      "title": "B*",
+      "item1": "B",
+      "item2": "B*",
+      "item3": "-"
+    }
+  },
+  "expect": {
+    "status": "ok",
+    "minimal_conflict": null
+  }
+}

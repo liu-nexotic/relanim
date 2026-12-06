@@ -1,0 +1,20 @@
+{
+  "version": "0.1",
+  "meta": { "title": "02 timeline", "description": "每条轨只碰一个属性集合；没有状态机、没有链式触发。" },
+  "duration": 4.0,
+  "fps": 60,
+  "tracks": [
+    { "subject": "rule", "action": "draw", "start": 0.2, "duration": 0.6, "easing": "ease_out_quad", "params": { "from": 0, "to": 1 } },
+    { "subject": "title", "action": "typewrite", "start": 0.6, "duration": 1.0, "easing": "linear", "params": { "from": 0, "to": 1, "cursor": true } },
+    { "subject": "card", "action": "fade", "start": 0.9, "duration": 0.5, "easing": "ease_in_out_quad", "params": { "from": 0, "to": 1 } },
+    { "subject": "dot", "action": "enter", "start": 1.3, "duration": 0.5, "params": { "from": "scale", "distance": "md" } },
+    { "subject": "dot", "action": "scale", "start": 1.9, "duration": 0.4, "params": { "from": 1, "to": 1.35 } },
+    { "subject": "dot", "action": "rotate", "start": 2.3, "duration": 0.6, "params": { "from": 0, "to": 360 } },
+    { "subject": "card", "action": "color", "start": 2.4, "duration": 0.5, "params": { "from": "primary", "to": "accent" } },
+    { "subject": "dot", "action": "move", "start": 2.6, "duration": 0.5, "params": { "offset": { "direction": "right", "gap": "md" } } },
+    { "subject": "title", "action": "emphasize", "start": 3.0, "duration": 0.5, "params": { "kind": "pulse" } },
+    { "subject": "rule", "action": "exit", "start": 3.4, "duration": 0.4, "params": { "to": "below" } },
+    { "subject": "card", "action": "exit", "start": 3.4, "duration": 0.4, "params": { "to": "below" } },
+    { "subject": "dot", "action": "exit", "start": 3.4, "duration": 0.4, "params": { "to": "below" } }
+  ]
+}

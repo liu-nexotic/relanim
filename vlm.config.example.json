@@ -1,0 +1,9 @@
+{
+  "baseURL": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+  "model": "qwen3.8-flash",
+  "apiKeyEnv": "VLM_API_KEY",
+  "localStart": "",
+  "localStop": "",
+  "idleSeconds": 120,
+  "_说明": "把本文件复制为 vlm.config.json 并改成自己的端点。localStart/localStop 可选：只在端点未启动时按需拉起（Windows 例：C:\\\\ai\\\\vl-server\\\\start-vl.cmd；Linux 例：vl start）。idleSeconds 由服务端读取，默认 120s 空闲后自动退出释放显存。apiKey 建议用环境变量而不是写进文件。"
+}

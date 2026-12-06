@@ -1,0 +1,17 @@
+{
+  "version": "0.1",
+  "meta": { "title": "04 timeline" },
+  "duration": 3.0,
+  "fps": 60,
+  "tracks": [
+    { "subject": "hub", "action": "enter", "start": 0, "duration": 0.5, "params": { "from": "scale" } },
+    { "subject": "d1", "action": "enter", "start": 0.5, "duration": 0.5, "params": { "from": "above" } },
+    { "subject": "d2", "action": "enter", "start": 0.7, "duration": 0.5, "params": { "from": "right" } },
+    { "subject": "d3", "action": "enter", "start": 0.9, "duration": 0.5, "params": { "from": "below" } },
+    { "subject": "title", "action": "enter", "start": 1.3, "duration": 0.5, "params": { "from": "above" } },
+    { "subject": "f1", "action": "enter", "start": 1.6, "duration": 0.4 },
+    { "subject": "f2", "action": "enter", "start": 1.8, "duration": 0.4 },
+    { "subject": "f3", "action": "enter", "start": 2.0, "duration": 0.4 },
+    { "subject": "hub", "action": "emphasize", "start": 2.5, "duration": 0.5, "params": { "kind": "pulse" } }
+  ]
+}

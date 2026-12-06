@@ -1,0 +1,222 @@
+{
+  "bench": "bench-03",
+  "version": "0.1",
+  "generated_by": "scripts/gen-expected.mjs",
+  "derived_from": "demos/bench-03/scene.json 的 relations[] + entities[].region + content.children（**不读求解坐标**）",
+  "legend": {
+    "L": "a 在 b 左侧（水平分离）",
+    "R": "a 在 b 右侧（水平分离）",
+    "A": "a 在 b 上方（垂直分离）",
+    "B": "a 在 b 下方（垂直分离）",
+    "UL": "a 在 b 左上",
+    "UR": "a 在 b 右上",
+    "DL": "a 在 b 左下",
+    "DR": "a 在 b 右下",
+    "I": "a 内含于 b",
+    "C": "a 包含 b（b 内含于 a）",
+    "O": "相交但互不包含",
+    "-": "自身（对角线）",
+    "*": "未断言：声明的关系不足以确定这一格",
+    "L*": "水平左侧已确定，垂直未断言（接受 L / UL / DL）",
+    "R*": "水平右侧已确定，垂直未断言（接受 R / UR / DR）",
+    "A*": "垂直在上已确定，水平未断言（接受 A / UL / UR）",
+    "B*": "垂直在下已确定，水平未断言（接受 B / DL / DR）"
+  },
+  "entity_order": [
+    "box-a",
+    "box-b",
+    "chip-1",
+    "chip-2",
+    "chip-3",
+    "chip-4",
+    "chip-5",
+    "chip-6",
+    "chip-7",
+    "chip-8",
+    "g-density"
+  ],
+  "matrix": {
+    "box-a": {
+      "box-a": "-",
+      "box-b": "*",
+      "chip-1": "*",
+      "chip-2": "*",
+      "chip-3": "*",
+      "chip-4": "*",
+      "chip-5": "*",
+      "chip-6": "*",
+      "chip-7": "*",
+      "chip-8": "*",
+      "g-density": "*"
+    },
+    "box-b": {
+      "box-a": "*",
+      "box-b": "-",
+      "chip-1": "*",
+      "chip-2": "*",
+      "chip-3": "*",
+      "chip-4": "*",
+      "chip-5": "*",
+      "chip-6": "*",
+      "chip-7": "*",
+      "chip-8": "*",
+      "g-density": "*"
+    },
+    "chip-1": {
+      "box-a": "*",
+      "box-b": "*",
+      "chip-1": "-",
+      "chip-2": "L",
+      "chip-3": "L*",
+      "chip-4": "L*",
+      "chip-5": "L*",
+      "chip-6": "L*",
+      "chip-7": "L*",
+      "chip-8": "L*",
+      "g-density": "I"
+    },
+    "chip-2": {
+      "box-a": "*",
+      "box-b": "*",
+      "chip-1": "R",
+      "chip-2": "-",
+      "chip-3": "L*",
+      "chip-4": "L*",
+      "chip-5": "L*",
+      "chip-6": "L*",
+      "chip-7": "L*",
+      "chip-8": "L*",
+      "g-density": "I"
+    },
+    "chip-3": {
+      "box-a": "*",
+      "box-b": "*",
+      "chip-1": "R*",
+      "chip-2": "R*",
+      "chip-3": "-",
+      "chip-4": "L*",
+      "chip-5": "L*",
+      "chip-6": "L*",
+      "chip-7": "L*",
+      "chip-8": "L*",
+      "g-density": "I"
+    },
+    "chip-4": {
+      "box-a": "*",
+      "box-b": "*",
+      "chip-1": "R*",
+      "chip-2": "R*",
+      "chip-3": "R*",
+      "chip-4": "-",
+      "chip-5": "L*",
+      "chip-6": "L*",
+      "chip-7": "L*",
+      "chip-8": "L*",
+      "g-density": "I"
+    },
+    "chip-5": {
+      "box-a": "*",
+      "box-b": "*",
+      "chip-1": "R*",
+      "chip-2": "R*",
+      "chip-3": "R*",
+      "chip-4": "R*",
+      "chip-5": "-",
+      "chip-6": "L*",
+      "chip-7": "L*",
+      "chip-8": "L*",
+      "g-density": "I"
+    },
+    "chip-6": {
+      "box-a": "*",
+      "box-b": "*",
+      "chip-1": "R*",
+      "chip-2": "R*",
+      "chip-3": "R*",
+      "chip-4": "R*",
+      "chip-5": "R*",
+      "chip-6": "-",
+      "chip-7": "L*",
+      "chip-8": "L*",
+      "g-density": "I"
+    },
+    "chip-7": {
+      "box-a": "*",
+      "box-b": "*",
+      "chip-1": "R*",
+      "chip-2": "R*",
+      "chip-3": "R*",
+      "chip-4": "R*",
+      "chip-5": "R*",
+      "chip-6": "R*",
+      "chip-7": "-",
+      "chip-8": "L*",
+      "g-density": "I"
+    },
+    "chip-8": {
+      "box-a": "*",
+      "box-b": "*",
+      "chip-1": "R*",
+      "chip-2": "R*",
+      "chip-3": "R*",
+      "chip-4": "R*",
+      "chip-5": "R*",
+      "chip-6": "R*",
+      "chip-7": "R*",
+      "chip-8": "-",
+      "g-density": "I"
+    },
+    "g-density": {
+      "box-a": "*",
+      "box-b": "*",
+      "chip-1": "C",
+      "chip-2": "C",
+      "chip-3": "C",
+      "chip-4": "C",
+      "chip-5": "C",
+      "chip-6": "C",
+      "chip-7": "C",
+      "chip-8": "C",
+      "g-density": "-"
+    }
+  },
+  "expect": {
+    "status": "conflict",
+    "minimal_conflict": [
+      "r-conflict-1",
+      "r-conflict-2"
+    ],
+    "contradictions": [
+      {
+        "pair": [
+          "box-a",
+          "box-b"
+        ],
+        "axis": "h",
+        "facts": [
+          "L",
+          "R"
+        ],
+        "required_sources": [
+          "r-conflict-1",
+          "r-conflict-2"
+        ]
+      },
+      {
+        "pair": [
+          "box-b",
+          "box-a"
+        ],
+        "axis": "h",
+        "facts": [
+          "L",
+          "R"
+        ],
+        "required_sources": [
+          "r-conflict-1",
+          "r-conflict-2"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "version": "0.1",
+  "meta": { "title": "04 · 区域 / 分布 / 极坐标" },
+  "canvas": { "aspect": "16:9", "background": "bg", "safe_area": "lg" },
+  "regions": {
+    "top": { "anchor": "top", "coverage": 0.16, "capacity": 1, "pad": "lg" },
+    "center": { "anchor": "center", "coverage": 0.6, "capacity": 4, "pad": "xl" },
+    "bottom": { "anchor": "bottom", "coverage": 0.14, "capacity": 3, "pad": "lg" }
+  },
+  "entities": [
+    { "id": "title", "type": "text", "content": { "text": "区域槽 + 环绕" }, "style": { "font_size": "2xl", "weight": "bold", "align": "center", "color": "fg" }, "region": "top" },
+    { "id": "hub", "type": "circle", "content": { "ratio": 1 }, "style": { "fill": "primary", "elevation": "lg" } },
+    { "id": "d1", "type": "badge", "content": { "text": "采集" }, "style": { "font_size": "sm" } },
+    { "id": "d2", "type": "badge", "content": { "text": "编译" }, "style": { "font_size": "sm" } },
+    { "id": "d3", "type": "badge", "content": { "text": "渲染" }, "style": { "font_size": "sm" } },
+    { "id": "f1", "type": "text", "content": { "text": "① 区域槽位" }, "style": { "font_size": "md", "color": "muted" }, "region": "bottom" },
+    { "id": "f2", "type": "text", "content": { "text": "② 等距分布" }, "style": { "font_size": "md", "color": "muted" }, "region": "bottom" },
+    { "id": "f3", "type": "text", "content": { "text": "③ 极坐标" }, "style": { "font_size": "md", "color": "muted" }, "region": "bottom" }
+  ],
+  "relations": [
+    { "id": "r-title", "primitive": "centered", "subject": "title", "region": "top", "params": { "axis": "x" } },
+    { "id": "r-hub", "primitive": "centered", "subject": "hub", "region": "center", "params": { "axis": "both" } },
+    { "id": "r-d1", "primitive": "radial", "subject": "d1", "target": "hub", "params": { "angle": "NW", "distance": 220 } },
+    { "id": "r-d2", "primitive": "radial", "subject": "d2", "target": "hub", "params": { "angle": "E", "distance": 260 } },
+    { "id": "r-d3", "primitive": "radial", "subject": "d3", "target": "hub", "params": { "angle": "SW", "distance": 220 } },
+    { "id": "r-foot", "primitive": "distributed", "subjects": ["f1", "f2", "f3"], "params": { "axis": "x", "mode": "even", "gap": "xl" } }
+  ],
+  "checks": [
+    { "id": "no-overlap", "type": "no_overlap", "subjects": ["title", "hub", "d1", "d2", "d3", "f1", "f2", "f3"] },
+    { "id": "foot-in-frame", "type": "within", "subject": "f3" },
+    { "id": "foot-slots", "type": "density", "region": "bottom", "max": 3 }
+  ]
+}

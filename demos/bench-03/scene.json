@@ -1,0 +1,284 @@
+{
+  "version": "0.1",
+  "meta": {
+    "title": "bench-03 · 冲突关系与密度超阈值",
+    "description": "困难场景：① 两条 required 关系互相打架，预期最小冲突集 = [r-conflict-1, r-conflict-2]；② 8 个胶囊塞进容量 6 的区域，触发拥挤控制。零绝对坐标。",
+    "tags": [
+      "conflict",
+      "crowding",
+      "stress"
+    ]
+  },
+  "canvas": {
+    "aspect": "16:9",
+    "background": "bg",
+    "safe_area": "md"
+  },
+  "regions": {
+    "top": {
+      "anchor": "top",
+      "coverage": 0.25,
+      "capacity": 2,
+      "pad": "lg"
+    },
+    "compact": {
+      "anchor": "bottom-right",
+      "coverage": 0.18,
+      "capacity": 6,
+      "pad": "sm",
+      "flow": "row"
+    }
+  },
+  "entities": [
+    {
+      "id": "box-a",
+      "type": "rect",
+      "content": {
+        "rounding": "lg"
+      },
+      "style": {
+        "fill": "primary",
+        "radius": "lg",
+        "elevation": "md"
+      },
+      "tags": [
+        "node"
+      ]
+    },
+    {
+      "id": "box-b",
+      "type": "rect",
+      "content": {
+        "rounding": "lg"
+      },
+      "style": {
+        "fill": "secondary",
+        "radius": "lg",
+        "elevation": "md"
+      },
+      "tags": [
+        "node"
+      ]
+    },
+    {
+      "id": "chip-1",
+      "type": "badge",
+      "content": {
+        "text": "1",
+        "tone": "muted"
+      },
+      "tags": [
+        "density"
+      ]
+    },
+    {
+      "id": "chip-2",
+      "type": "badge",
+      "content": {
+        "text": "2",
+        "tone": "muted"
+      },
+      "tags": [
+        "density"
+      ]
+    },
+    {
+      "id": "chip-3",
+      "type": "badge",
+      "content": {
+        "text": "3",
+        "tone": "muted"
+      },
+      "tags": [
+        "density"
+      ]
+    },
+    {
+      "id": "chip-4",
+      "type": "badge",
+      "content": {
+        "text": "4",
+        "tone": "muted"
+      },
+      "tags": [
+        "density"
+      ]
+    },
+    {
+      "id": "chip-5",
+      "type": "badge",
+      "content": {
+        "text": "5",
+        "tone": "muted"
+      },
+      "tags": [
+        "density"
+      ]
+    },
+    {
+      "id": "chip-6",
+      "type": "badge",
+      "content": {
+        "text": "6",
+        "tone": "muted"
+      },
+      "tags": [
+        "density"
+      ]
+    },
+    {
+      "id": "chip-7",
+      "type": "badge",
+      "content": {
+        "text": "7",
+        "tone": "muted"
+      },
+      "tags": [
+        "density"
+      ]
+    },
+    {
+      "id": "chip-8",
+      "type": "badge",
+      "content": {
+        "text": "8",
+        "tone": "muted"
+      },
+      "tags": [
+        "density"
+      ]
+    },
+    {
+      "id": "g-density",
+      "type": "group",
+      "content": {
+        "children": [
+          "chip-1",
+          "chip-2",
+          "chip-3",
+          "chip-4",
+          "chip-5",
+          "chip-6",
+          "chip-7",
+          "chip-8"
+        ]
+      }
+    }
+  ],
+  "relations": [
+    {
+      "id": "r-conflict-1",
+      "primitive": "relative_to",
+      "subject": "box-a",
+      "target": "box-b",
+      "strength": "required",
+      "params": {
+        "direction": "left",
+        "gap": "md"
+      }
+    },
+    {
+      "id": "r-conflict-2",
+      "primitive": "relative_to",
+      "subject": "box-b",
+      "target": "box-a",
+      "strength": "required",
+      "params": {
+        "direction": "left",
+        "gap": "md"
+      }
+    },
+    {
+      "id": "r-boxes-in",
+      "primitive": "inside",
+      "subject": "box-a",
+      "region": "top",
+      "strength": "strong",
+      "params": {
+        "margin": "md"
+      }
+    },
+    {
+      "id": "r-density-in",
+      "primitive": "inside",
+      "subject": "g-density",
+      "region": "compact",
+      "strength": "strong",
+      "params": {
+        "margin": "xs"
+      }
+    },
+    {
+      "id": "r-density-dist",
+      "primitive": "distributed",
+      "subjects": [
+        "chip-1",
+        "chip-2",
+        "chip-3",
+        "chip-4",
+        "chip-5",
+        "chip-6",
+        "chip-7",
+        "chip-8"
+      ],
+      "strength": "strong",
+      "params": {
+        "axis": "x",
+        "mode": "even",
+        "gap": "xs"
+      }
+    },
+    {
+      "id": "r-density-align",
+      "primitive": "aligned",
+      "subject": "chip-2",
+      "target": "chip-1",
+      "strength": "medium",
+      "params": {
+        "edge": "center_y"
+      }
+    },
+    {
+      "id": "r-density-size",
+      "primitive": "sized_like",
+      "subject": "chip-3",
+      "target": "chip-1",
+      "strength": "weak",
+      "params": {
+        "dimension": "both",
+        "scale": 1.0
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "c-density",
+      "type": "density",
+      "region": "compact",
+      "max": 8
+    },
+    {
+      "id": "c-chips-gap",
+      "type": "min_gap",
+      "subjects": [
+        "chip-1",
+        "chip-2",
+        "chip-3",
+        "chip-4",
+        "chip-5",
+        "chip-6",
+        "chip-7",
+        "chip-8"
+      ],
+      "min": 4
+    },
+    {
+      "id": "c-conflict",
+      "type": "no_overlap",
+      "subjects": [
+        "box-a",
+        "box-b"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "version": "0.1",
+  "meta": { "title": "01 · 关系摆位" },
+  "canvas": { "aspect": "16:9", "background": "bg", "safe_area": "lg" },
+  "regions": {
+    "top": { "anchor": "top", "coverage": 0.18, "capacity": 1, "pad": "lg" }
+  },
+  "entities": [
+    { "id": "title", "type": "text", "content": { "text": "只写关系" }, "style": { "font_size": "3xl", "weight": "bold", "align": "center", "color": "fg" }, "region": "top" },
+    { "id": "left", "type": "rect", "content": { "rounding": "lg" }, "style": { "fill": "primary", "radius": "lg", "elevation": "md" } },
+    { "id": "right", "type": "circle", "content": { "ratio": 1 }, "style": { "fill": "accent" } },
+    { "id": "tag", "type": "badge", "content": { "text": "不写坐标", "tone": "warning" } }
+  ],
+  "relations": [
+    { "id": "r-title", "primitive": "centered", "subject": "title", "region": "top", "params": { "axis": "x" } },
+    { "id": "r-left", "primitive": "relative_to", "subject": "left", "target": "title", "params": { "direction": "below", "gap": "xl" } },
+    { "id": "r-right", "primitive": "relative_to", "subject": "right", "target": "left", "params": { "direction": "right", "gap": "lg" } },
+    { "id": "r-cy", "primitive": "aligned", "subject": "right", "target": "left", "strength": "medium", "params": { "edge": "center_y" } },
+    { "id": "r-tag", "primitive": "relative_to", "subject": "tag", "target": "right", "params": { "direction": "right", "gap": "md" } },
+    { "id": "r-tag-y", "primitive": "aligned", "subject": "tag", "target": "right", "strength": "medium", "params": { "edge": "center_y" } }
+  ],
+  "checks": [
+    { "id": "no-overlap", "type": "no_overlap", "subjects": ["title", "left", "right", "tag"] },
+    { "id": "in-frame", "type": "within", "subject": "tag" }
+  ]
+}

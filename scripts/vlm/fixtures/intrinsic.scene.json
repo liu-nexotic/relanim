@@ -1,0 +1,24 @@
+{
+  "version": "0.1",
+  "meta": {
+    "title": "固有属性夹具",
+    "description": "VLM 负向对照专用：竖直 line + 空心圆环（fill:none + stroke）。这两个分支在仓库现有 35 个回归场景里一次都没被执行过（鹈鹕教训，见 e2e-pelican-findings.md）。它不是回归快照场景，不写 scripts/snapshots/。"
+  },
+  "canvas": { "aspect": "16:9", "background": "bg", "safe_area": "lg" },
+  "regions": {
+    "top": { "anchor": "top", "coverage": 0.2, "capacity": 1, "pad": "lg" },
+    "center": { "anchor": "center", "coverage": 0.5, "capacity": 2, "pad": "md" }
+  },
+  "entities": [
+    { "id": "title", "type": "text", "content": { "text": "固有属性检查" }, "style": { "font_size": "2xl", "weight": "bold", "align": "center", "color": "fg" }, "region": "top" },
+    { "id": "vline", "type": "line", "content": { "orientation": "vertical", "thickness": "md" }, "style": { "stroke": "accent" } },
+    { "id": "ring", "type": "circle", "content": { "ratio": 1 }, "style": { "fill": "none", "stroke": "fg" } }
+  ],
+  "relations": [
+    { "id": "r-title", "primitive": "centered", "subject": "title", "region": "top", "strength": "strong", "params": { "axis": "x" } },
+    { "id": "r-vline", "primitive": "centered", "subject": "vline", "region": "center", "strength": "strong", "params": { "axis": "x" } },
+    { "id": "r-ring", "primitive": "relative_to", "subject": "ring", "target": "vline", "strength": "strong", "params": { "direction": "right", "gap": "lg" } },
+    { "id": "r-ring-y", "primitive": "aligned", "subject": "ring", "target": "vline", "strength": "medium", "params": { "edge": "center_y" } }
+  ],
+  "checks": []
+}

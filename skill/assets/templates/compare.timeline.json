@@ -1,0 +1,15 @@
+{
+  "version": "0.1",
+  "meta": { "title": "compare timeline" },
+  "duration": 3.0,
+  "fps": 60,
+  "loop": false,
+  "tracks": [
+    { "subject": "title", "action": "enter", "start": 0, "duration": 0.5, "params": { "from": "above" } },
+    { "subject": "cardA", "action": "enter", "start": 0.4, "duration": 0.6, "params": { "from": "left" } },
+    { "subject": "cardB", "action": "enter", "start": 0.5, "duration": 0.6, "params": { "from": "right" } },
+    { "subject": "labelA", "action": "enter", "start": 0.7, "duration": 0.5, "params": { "from": "scale" } },
+    { "subject": "labelB", "action": "enter", "start": 0.8, "duration": 0.5, "params": { "from": "scale" } },
+    { "subject": "labelA", "action": "color", "start": 1.6, "duration": 0.5, "params": { "from": "bg", "to": "warning" } }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "version": "0.1",
+  "meta": { "title": "02 · 动作与缓动" },
+  "canvas": { "aspect": "16:9", "background": "bg", "safe_area": "lg" },
+  "entities": [
+    { "id": "title", "type": "text", "content": { "text": "动作是时间的纯函数" }, "style": { "font_size": "2xl", "weight": "bold", "align": "center", "color": "fg" } },
+    { "id": "rule", "type": "line", "content": { "orientation": "horizontal", "thickness": "md" }, "style": { "stroke": "accent" } },
+    { "id": "card", "type": "rect", "content": { "rounding": "lg" }, "style": { "fill": "primary", "radius": "lg", "opacity": 0.85 } },
+    { "id": "dot", "type": "circle", "content": { "ratio": 1 }, "style": { "fill": "warning" } }
+  ],
+  "relations": [
+    { "id": "r-t", "primitive": "relative_to", "subject": "title", "target": "rule", "params": { "direction": "above", "gap": "md" } },
+    { "id": "r-card", "primitive": "relative_to", "subject": "card", "target": "rule", "params": { "direction": "below", "gap": "lg" } },
+    { "id": "r-dot", "primitive": "relative_to", "subject": "dot", "target": "card", "params": { "direction": "right", "gap": "lg" } },
+    { "id": "r-dot-y", "primitive": "aligned", "subject": "dot", "target": "card", "strength": "medium", "params": { "edge": "center_y" } }
+  ],
+  "checks": [
+    { "id": "no-overlap", "type": "no_overlap", "subjects": ["title", "rule", "card", "dot"] }
+  ]
+}

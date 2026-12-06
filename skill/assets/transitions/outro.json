@@ -1,0 +1,8 @@
+{
+  "name": "outro",
+  "minDuration": 4.0,
+  "tracks": [
+    { "tags": ["item"], "action": "exit", "start": 3.2, "duration": 0.4, "delay": 0.1, "params": { "to": "below" } },
+    { "tags": ["heading"], "action": "exit", "start": 3.6, "duration": 0.4, "params": { "to": "above" } }
+  ]
+}

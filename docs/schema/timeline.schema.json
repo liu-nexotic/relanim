@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://relanim.local/schema/timeline.schema.json",
+  "title": "relanim Timeline DSL v0.1 (timeline layer)",
+  "description": "时间轴层。语义是纯函数 sample(t)；文档用「动作 + 关键帧 + 缓动」表达，禁止任何依赖上一帧的结构。",
+  "type": "object",
+  "required": ["version", "duration", "tracks"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "enum": ["0.1"] },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    },
+    "duration": { "type": "number", "exclusiveMinimum": 0 },
+    "fps": { "type": "integer", "minimum": 1, "maximum": 120, "default": 60 },
+    "loop": { "type": "boolean", "default": false },
+    "tracks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": { "$ref": "#/$defs/track" }
+    }
+  },
+
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+    "time": { "type": "number", "minimum": 0 },
+    "duration": { "type": "number", "exclusiveMinimum": 0 },
+    "colorToken": {
+      "enum": ["primary", "secondary", "accent", "muted", "success", "warning", "danger", "bg", "fg", "none"]
+    },
+    "sizeToken": { "enum": ["none", "xs", "sm", "md", "lg", "xl"] },
+    "length": {
+      "oneOf": [
+        { "type": "number", "minimum": 0 },
+        { "$ref": "#/$defs/sizeToken" }
+      ]
+    },
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "easing": {
+      "enum": ["linear", "ease_in_quad", "ease_out_quad", "ease_in_out_quad", "ease_in_cubic", "ease_out_cubic", "ease_in_out_cubic", "ease_out_back", "ease_out_elastic", "ease_out_bounce"]
+    },
+    "action": {
+      "enum": ["enter", "exit", "fade", "move", "scale", "rotate", "color", "emphasize", "morph", "draw", "typewrite"]
+    },
+    "scalarProperty": {
+      "enum": ["opacity", "scale", "rotate", "shape", "size", "stroke_dash", "stroke_progress", "text_reveal"]
+    },
+
+    "track": {
+      "oneOf": [
+        { "$ref": "#/$defs/actionTrack" },
+        { "$ref": "#/$defs/keyframeTrack" }
+      ]
+    },
+
+    "actionTrack": {
+      "type": "object",
+      "required": ["action", "start", "duration"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "subject": { "$ref": "#/$defs/id" },
+        "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "action": { "$ref": "#/$defs/action" },
+        "start": { "$ref": "#/$defs/time" },
+        "duration": { "$ref": "#/$defs/duration" },
+        "easing": { "$ref": "#/$defs/easing" },
+        "params": { "type": "object" },
+        "delay": { "type": "number", "minimum": 0, "default": 0 },
+        "repeat": { "type": "integer", "minimum": 0, "maximum": 20, "default": 0 }
+      },
+      "allOf": [
+        { "if": { "required": ["action"], "properties": { "action": { "const": "enter" } } },
+          "then": { "properties": { "params": { "$ref": "#/$defs/params_enter" }, "easing": { "$ref": "#/$defs/easing", "default": "ease_out_cubic" } } } },
+        { "if": { "required": ["action"], "properties": { "action": { "const": "exit" } } },
+          "then": { "properties": { "params": { "$ref": "#/$defs/params_exit" }, "easing": { "$ref": "#/$defs/easing", "default": "ease_in_cubic" } } } },
+        { "if": { "required": ["action"], "properties": { "action": { "const": "fade" } } },
+          "then": { "properties": { "params": { "$ref": "#/$defs/params_fade" }, "easing": { "$ref": "#/$defs/easing", "default": "ease_in_out_quad" } } } },
+        { "if": { "required": ["action"], "properties": { "action": { "const": "move" } } },
+          "then": { "properties": { "params": { "$ref": "#/$defs/params_move" }, "easing": { "$ref": "#/$defs/easing", "default": "ease_in_out_cubic" } } } },
+        { "if": { "required": ["action"], "properties": { "action": { "const": "scale" } } },
+          "then": { "properties": { "params": { "$ref": "#/$defs/params_scale" }, "easing": { "$ref": "#/$defs/easing", "default": "ease_out_back" } } } },
+        { "if": { "required": ["action"], "properties": { "action": { "const": "rotate" } } },
+          "then": { "properties": { "params": { "$ref": "#/$defs/params_rotate" }, "easing": { "$ref": "#/$defs/easing", "default": "ease_in_out_cubic" } } } },
+        { "if": { "required": ["action"], "properties": { "action": { "const": "color" } } },
+          "then": { "properties": { "params": { "$ref": "#/$defs/params_color" }, "easing": { "$ref": "#/$defs/easing", "default": "ease_in_out_quad" } } } },
+        { "if": { "required": ["action"], "properties": { "action": { "const": "emphasize" } } },
+          "then": { "properties": { "params": { "$ref": "#/$defs/params_emphasize" }, "easing": { "$ref": "#/$defs/easing", "default": "ease_out_back" } } } },
+        { "if": { "required": ["action"], "properties": { "action": { "const": "morph" } } },
+          "then": { "properties": { "params": { "$ref": "#/$defs/params_morph" }, "easing": { "$ref": "#/$defs/easing", "default": "ease_in_out_cubic" } } } },
+        { "if": { "required": ["action"], "properties": { "action": { "const": "draw" } } },
+          "then": { "properties": { "params": { "$ref": "#/$defs/params_draw" }, "easing": { "$ref": "#/$defs/easing", "default": "ease_out_quad" } } } },
+        { "if": { "required": ["action"], "properties": { "action": { "const": "typewrite" } } },
+          "then": { "properties": { "params": { "$ref": "#/$defs/params_typewrite" }, "easing": { "$ref": "#/$defs/easing", "default": "linear" } } } }
+      ]
+    },
+
+    "keyframeTrack": {
+      "type": "object",
+      "required": ["subject", "property", "start", "duration", "keys"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "subject": { "$ref": "#/$defs/id" },
+        "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "property": { "$ref": "#/$defs/scalarProperty" },
+        "start": { "$ref": "#/$defs/time" },
+        "duration": { "$ref": "#/$defs/duration" },
+        "easing": { "$ref": "#/$defs/easing", "default": "linear" },
+        "from": { "type": "number" },
+        "to": { "type": "number" },
+        "keys": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["t", "v"],
+            "additionalProperties": false,
+            "properties": {
+              "t": { "$ref": "#/$defs/unit" },
+              "v": { "type": "number" }
+            }
+          }
+        },
+        "delay": { "type": "number", "minimum": 0, "default": 0 },
+        "repeat": { "type": "integer", "minimum": 0, "maximum": 20, "default": 0 }
+      }
+    },
+
+    "params_enter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": { "enum": ["fade", "above", "below", "left", "right", "scale"], "default": "fade" },
+        "distance": { "$ref": "#/$defs/length", "default": "lg" }
+      }
+    },
+    "params_exit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "to": { "enum": ["fade", "above", "below", "left", "right", "scale"], "default": "fade" },
+        "distance": { "$ref": "#/$defs/length", "default": "lg" }
+      }
+    },
+    "params_fade": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/unit", "default": 0 },
+        "to": { "$ref": "#/$defs/unit", "default": 1 }
+      }
+    },
+    "params_move": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target": { "$ref": "#/$defs/id" },
+        "offset": {
+          "type": "object",
+          "required": ["direction"],
+          "additionalProperties": false,
+          "properties": {
+            "direction": { "enum": ["left", "right", "above", "below"] },
+            "gap": { "$ref": "#/$defs/length", "default": "md" }
+          }
+        }
+      },
+      "anyOf": [
+        { "required": ["target"] },
+        { "required": ["offset"] }
+      ]
+    },
+    "params_scale": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": { "type": "number", "minimum": 0, "default": 1 },
+        "to": { "type": "number", "minimum": 0, "default": 1 }
+      }
+    },
+    "params_rotate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": { "type": "number", "default": 0 },
+        "to": { "type": "number" },
+        "turns": { "type": "number" }
+      },
+      "anyOf": [
+        { "required": ["to"] },
+        { "required": ["turns"] }
+      ]
+    },
+    "params_color": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/colorToken", "default": "muted" },
+        "to": { "$ref": "#/$defs/colorToken", "default": "accent" }
+      }
+    },
+    "params_emphasize": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["pulse", "flash", "bounce"], "default": "pulse" }
+      }
+    },
+    "params_morph": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "圆角插值通道：0 = 实体自己声明的圆角，1 = 胶囊（短边/2）。ADR-0025 §2.2",
+      "properties": {
+        "from": { "type": "number", "minimum": 0, "maximum": 1, "default": 0 },
+        "to": { "type": "number", "minimum": 0, "maximum": 1, "default": 1 }
+      }
+    },
+    "params_draw": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/unit", "default": 0 },
+        "to": { "$ref": "#/$defs/unit", "default": 1 }
+      }
+    },
+    "params_typewrite": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/unit", "default": 0 },
+        "to": { "$ref": "#/$defs/unit", "default": 1 },
+        "cursor": { "type": "boolean" }
+      }
+    }
+  }
+}

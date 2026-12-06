@@ -1,0 +1,53 @@
+{
+  "version": "0.1",
+  "meta": {
+    "title": "bench-01 · 标题与条目",
+    "description": "简单场景：一个标题 + 3 个条目，纵向排列、左对齐、依次入场。零绝对坐标。"
+  },
+  "canvas": { "aspect": "16:9", "background": "bg", "safe_area": "md" },
+  "regions": {
+    "top": { "anchor": "top", "coverage": 0.2, "capacity": 1, "pad": "lg" }
+  },
+  "entities": [
+    {
+      "id": "title",
+      "type": "text",
+      "content": { "text": "关系代数动画" },
+      "style": { "font_size": "3xl", "weight": "bold", "align": "center", "color": "fg" },
+      "region": "top",
+      "tags": ["heading"]
+    },
+    {
+      "id": "item1",
+      "type": "text",
+      "content": { "text": "① 只描述关系" },
+      "style": { "font_size": "lg", "color": "muted" },
+      "tags": ["item"]
+    },
+    {
+      "id": "item2",
+      "type": "text",
+      "content": { "text": "② 坐标交给求解器" },
+      "style": { "font_size": "lg", "color": "muted" },
+      "tags": ["item"]
+    },
+    {
+      "id": "item3",
+      "type": "text",
+      "content": { "text": "③ 时间轴是纯函数" },
+      "style": { "font_size": "lg", "color": "muted" },
+      "tags": ["item"]
+    }
+  ],
+  "relations": [
+    { "id": "r-title", "primitive": "centered", "subject": "title", "region": "top", "strength": "strong", "params": { "axis": "x" } },
+    { "id": "r-below", "primitive": "relative_to", "subject": "item1", "target": "title", "strength": "strong", "params": { "direction": "below", "gap": "xl" } },
+    { "id": "r-stack", "primitive": "distributed", "subjects": ["item1", "item2", "item3"], "strength": "strong", "params": { "axis": "y", "mode": "even", "gap": "lg" } },
+    { "id": "r-align-2", "primitive": "aligned", "subject": "item2", "target": "item1", "strength": "medium", "params": { "edge": "left" } },
+    { "id": "r-align-3", "primitive": "aligned", "subject": "item3", "target": "item1", "strength": "medium", "params": { "edge": "left" } }
+  ],
+  "checks": [
+    { "id": "c-noverlap", "type": "no_overlap", "subjects": ["title", "item1", "item2", "item3"] },
+    { "id": "c-within", "type": "within", "subject": "item3" }
+  ]
+}

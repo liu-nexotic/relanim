@@ -1,0 +1,36 @@
+{
+  "version": "0.1",
+  "meta": {
+    "title": "指标面板",
+    "description": "模板 stat：标题 + 徽标 + 进度条 + 迷你图。复合实体（badge/progress/chart）让模型少写节点。"
+  },
+  "canvas": { "aspect": "16:9", "background": "bg", "safe_area": "lg" },
+  "regions": {
+    "top": { "anchor": "top", "coverage": 0.18, "capacity": 1, "pad": "lg" }
+  },
+  "entities": [
+    {
+      "id": "title",
+      "type": "text",
+      "content": { "text": "本月指标" },
+      "style": { "font_size": "3xl", "weight": "bold", "align": "center", "color": "fg" },
+      "region": "top",
+      "tags": ["heading"]
+    },
+    { "id": "tag", "type": "badge", "content": { "text": "+12%", "tone": "success" }, "style": { "font_size": "md" }, "tags": ["item"] },
+    { "id": "bar", "type": "progress", "content": { "value": 0.62, "show_label": true }, "style": { "fill": "accent" }, "tags": ["item"] },
+    { "id": "spark", "type": "chart", "content": { "kind": "bar", "data": [3, 7, 5, 9, 6], "labels": ["一", "二", "三", "四", "五"] }, "style": { "fill": "primary" }, "tags": ["item"] }
+  ],
+  "relations": [
+    { "id": "r-title", "primitive": "centered", "subject": "title", "region": "top", "params": { "axis": "x" } },
+    { "id": "r-tag", "primitive": "relative_to", "subject": "tag", "target": "title", "params": { "direction": "right", "gap": "lg" } },
+    { "id": "r-tag-y", "primitive": "aligned", "subject": "tag", "target": "title", "strength": "medium", "params": { "edge": "center_y" } },
+    { "id": "r-bar", "primitive": "relative_to", "subject": "bar", "target": "title", "params": { "direction": "below", "gap": "xl" } },
+    { "id": "r-spark", "primitive": "relative_to", "subject": "spark", "target": "bar", "params": { "direction": "below", "gap": "lg" } },
+    { "id": "r-same-w", "primitive": "sized_like", "subject": "spark", "target": "bar", "strength": "medium", "params": { "dimension": "width", "scale": 1 } }
+  ],
+  "checks": [
+    { "id": "no-overlap", "type": "no_overlap", "subjects": ["title", "tag", "bar", "spark"] },
+    { "id": "fits", "type": "within", "subject": "spark" }
+  ]
+}

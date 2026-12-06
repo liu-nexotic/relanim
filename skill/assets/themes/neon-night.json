@@ -1,0 +1,16 @@
+{
+  "name": "neon-night",
+  "colors": {
+    "bg": "#05060f",
+    "fg": "#e6f1ff",
+    "primary": "#7c3aed",
+    "secondary": "#db2777",
+    "accent": "#22d3ee",
+    "muted": "#64748b",
+    "success": "#4ade80",
+    "warning": "#facc15",
+    "danger": "#fb7185"
+  },
+  "elevation": { "sm": 2, "md": 4, "lg": 8 },
+  "fontFamily": "Noto Sans CJK SC, system-ui, sans-serif"
+}

@@ -1,0 +1,8 @@
+{
+  "version": "0.1",
+  "meta": { "title": "固有属性夹具 timeline", "description": "静态夹具：没有动作，任何时刻都是同一张图。" },
+  "duration": 2,
+  "fps": 60,
+  "loop": false,
+  "tracks": []
+}

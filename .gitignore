@@ -1,0 +1,38 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 构建产物
+dist/
+build/
+*.tsbuildinfo
+
+# 生成物（截图/导出/临时渲染输出）
+var/
+out/
+*.generated.*
+
+# 模型权重（大文件，放仓库外，如 /data/models 或 C:\models）
+*.gguf
+*.safetensors
+*.onnx
+models/
+
+# 缓存
+.cache/
+.tmp/
+*.log
+
+# 编辑器 / 系统
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# 本地覆盖（不共享的个人配置）
+.env
+.env.local
+*.local.json
+# VLM 后端配置（可能含端点与 apiKey；模板见 vlm.config.example.json）
+vlm.config.json

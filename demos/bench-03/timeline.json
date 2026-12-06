@@ -1,0 +1,15 @@
+{
+  "version": "0.1",
+  "meta": { "title": "bench-03 timeline", "description": "两个节点入场；胶囊组用 tags 选中并 delay 错峰；一个节点末尾退出；一条 color 轨演示着色。" },
+  "duration": 3.0,
+  "fps": 60,
+  "loop": false,
+  "tracks": [
+    { "id": "t-box-a", "subject": "box-a", "action": "enter", "start": 0.0, "duration": 0.5, "easing": "ease_out_cubic", "params": { "from": "left", "distance": "lg" } },
+    { "id": "t-box-b", "subject": "box-b", "action": "enter", "start": 0.15, "duration": 0.5, "easing": "ease_out_cubic", "params": { "from": "right", "distance": "lg" } },
+    { "id": "t-conflict-emph", "subject": "box-a", "action": "emphasize", "start": 0.8, "duration": 0.5, "easing": "ease_out_back", "params": { "kind": "flash" } },
+    { "id": "t-density-enter", "tags": ["density"], "action": "enter", "start": 1.1, "duration": 0.4, "delay": 0.06, "easing": "ease_out_cubic", "params": { "from": "scale" } },
+    { "id": "t-chip-1-color", "subject": "chip-1", "action": "color", "start": 1.8, "duration": 0.4, "easing": "ease_in_out_quad", "params": { "from": "muted", "to": "accent" } },
+    { "id": "t-box-b-exit", "subject": "box-b", "action": "exit", "start": 2.5, "duration": 0.4, "easing": "ease_in_cubic", "params": { "to": "right" } }
+  ]
+}

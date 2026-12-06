@@ -1,0 +1,41 @@
+{
+  "version": "0.1",
+  "meta": {
+    "title": "三步流程",
+    "description": "模板 flow：三个节点横向等距 + 两个箭头。顺序由 distributed 的 subjects 顺序决定。"
+  },
+  "canvas": { "aspect": "16:9", "background": "bg", "safe_area": "lg" },
+  "regions": {
+    "top": { "anchor": "top", "coverage": 0.18, "capacity": 1, "pad": "lg" }
+  },
+  "entities": [
+    {
+      "id": "title",
+      "type": "text",
+      "content": { "text": "三步流程" },
+      "style": { "font_size": "3xl", "weight": "bold", "align": "center", "color": "fg" },
+      "region": "top",
+      "tags": ["heading"]
+    },
+    { "id": "n1", "type": "badge", "content": { "text": "1 采集" }, "style": { "font_size": "lg" }, "tags": ["item"] },
+    { "id": "n2", "type": "badge", "content": { "text": "2 编译" }, "style": { "font_size": "lg" }, "tags": ["item"] },
+    { "id": "n3", "type": "badge", "content": { "text": "3 渲染" }, "style": { "font_size": "lg" }, "tags": ["item"] },
+    { "id": "a1", "type": "arrow", "content": { "head": "end", "style": "straight" }, "style": { "stroke": "muted" } },
+    { "id": "a2", "type": "arrow", "content": { "head": "end", "style": "straight" }, "style": { "stroke": "muted" } }
+  ],
+  "relations": [
+    { "id": "r-title", "primitive": "centered", "subject": "title", "region": "top", "params": { "axis": "x" } },
+    { "id": "r-row", "primitive": "distributed", "subjects": ["n1", "n2", "n3"], "params": { "axis": "x", "mode": "even", "gap": "xl" } },
+    { "id": "r-cy2", "primitive": "aligned", "subject": "n2", "target": "n1", "strength": "medium", "params": { "edge": "center_y" } },
+    { "id": "r-cy3", "primitive": "aligned", "subject": "n3", "target": "n1", "strength": "medium", "params": { "edge": "center_y" } },
+    { "id": "r-down", "primitive": "relative_to", "subject": "n1", "target": "title", "params": { "direction": "below", "gap": "xl" } },
+    { "id": "r-a1", "primitive": "relative_to", "subject": "a1", "target": "n1", "params": { "direction": "right", "gap": "xs" } },
+    { "id": "r-a2", "primitive": "relative_to", "subject": "a2", "target": "n2", "params": { "direction": "right", "gap": "xs" } },
+    { "id": "r-a1y", "primitive": "aligned", "subject": "a1", "target": "n1", "strength": "medium", "params": { "edge": "center_y" } },
+    { "id": "r-a2y", "primitive": "aligned", "subject": "a2", "target": "n2", "strength": "medium", "params": { "edge": "center_y" } }
+  ],
+  "checks": [
+    { "id": "no-overlap", "type": "no_overlap", "subjects": ["title", "n1", "n2", "n3"] },
+    { "id": "fits", "type": "within", "subject": "n3" }
+  ]
+}

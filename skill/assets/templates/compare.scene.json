@@ -1,0 +1,208 @@
+{
+  "version": "0.1",
+  "meta": {
+    "title": "左右对比",
+    "description": "模板 compare：标题 + 两张并排卡片 + 卡内文字。改文字即改内容，不必碰坐标。"
+  },
+  "canvas": {
+    "aspect": "16:9",
+    "background": "bg",
+    "safe_area": "lg"
+  },
+  "regions": {
+    "top": {
+      "anchor": "top",
+      "coverage": 0.18,
+      "capacity": 1,
+      "pad": "lg"
+    }
+  },
+  "entities": [
+    {
+      "id": "title",
+      "type": "text",
+      "content": {
+        "text": "两种做法"
+      },
+      "style": {
+        "font_size": "3xl",
+        "weight": "bold",
+        "align": "center",
+        "color": "fg"
+      },
+      "region": "top",
+      "tags": [
+        "heading"
+      ]
+    },
+    {
+      "id": "cardA",
+      "type": "rect",
+      "content": {
+        "rounding": "lg"
+      },
+      "style": {
+        "fill": "primary",
+        "stroke": "none",
+        "elevation": "md",
+        "radius": "lg",
+        "opacity": 0.9
+      },
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "labelA",
+      "type": "text",
+      "content": {
+        "text": "方案 A"
+      },
+      "style": {
+        "font_size": "2xl",
+        "weight": "bold",
+        "align": "center",
+        "color": "bg"
+      },
+      "tags": [
+        "item"
+      ]
+    },
+    {
+      "id": "cardB",
+      "type": "rect",
+      "content": {
+        "rounding": "lg"
+      },
+      "style": {
+        "fill": "secondary",
+        "stroke": "none",
+        "elevation": "md",
+        "radius": "lg",
+        "opacity": 0.9
+      },
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "labelB",
+      "type": "text",
+      "content": {
+        "text": "方案 B"
+      },
+      "style": {
+        "font_size": "2xl",
+        "weight": "bold",
+        "align": "center",
+        "color": "bg"
+      },
+      "tags": [
+        "item"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "r-title",
+      "primitive": "centered",
+      "subject": "title",
+      "region": "top",
+      "params": {
+        "axis": "x"
+      }
+    },
+    {
+      "id": "r-a",
+      "primitive": "relative_to",
+      "subject": "cardA",
+      "target": "title",
+      "params": {
+        "direction": "below",
+        "gap": "xl"
+      }
+    },
+    {
+      "id": "r-b",
+      "primitive": "relative_to",
+      "subject": "cardB",
+      "target": "cardA",
+      "params": {
+        "direction": "right",
+        "gap": "xl"
+      }
+    },
+    {
+      "id": "r-la",
+      "primitive": "centered",
+      "subject": "labelA",
+      "target": "cardA",
+      "params": {
+        "axis": "both"
+      }
+    },
+    {
+      "id": "r-lb",
+      "primitive": "centered",
+      "subject": "labelB",
+      "target": "cardB",
+      "params": {
+        "axis": "both"
+      }
+    },
+    {
+      "id": "r-size-a",
+      "primitive": "sized_like",
+      "subject": "cardA",
+      "target": "labelA",
+      "strength": "required",
+      "params": {
+        "dimension": "both",
+        "scale": 1.35
+      }
+    },
+    {
+      "id": "r-size-b",
+      "primitive": "sized_like",
+      "subject": "cardB",
+      "target": "labelB",
+      "strength": "required",
+      "params": {
+        "dimension": "both",
+        "scale": 1.35
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "no-overlap",
+      "type": "no_overlap",
+      "subjects": [
+        "title",
+        "cardA",
+        "cardB"
+      ]
+    },
+    {
+      "id": "fits",
+      "type": "within",
+      "subject": "cardB"
+    },
+    {
+      "id": "label-a-fits",
+      "type": "contains",
+      "subject": "cardA",
+      "subjects": [
+        "labelA"
+      ]
+    },
+    {
+      "id": "label-b-fits",
+      "type": "contains",
+      "subject": "cardB",
+      "subjects": [
+        "labelB"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "version": "0.1",
+  "meta": { "title": "03 timeline" },
+  "duration": 2.4,
+  "fps": 60,
+  "tracks": [
+    { "subject": "title", "action": "enter", "start": 0, "duration": 0.5, "params": { "from": "above" } },
+    { "tags": ["item"], "action": "enter", "start": 0.4, "duration": 0.5, "delay": 0.15, "params": { "from": "below" } }
+  ]
+}

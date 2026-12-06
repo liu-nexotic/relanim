@@ -1,0 +1,17 @@
+{
+  "name": "mono-print",
+  "colors": {
+    "bg": "#ffffff",
+    "fg": "#111111",
+    "primary": "#111111",
+    "secondary": "#444444",
+    "accent": "#c1121f",
+    "muted": "#767676",
+    "success": "#166534",
+    "warning": "#92400e",
+    "danger": "#b91c1c"
+  },
+  "radius": { "none": 0, "sm": 0, "md": 0, "lg": 0, "full": -1 },
+  "elevation": { "none": 0, "sm": 0, "md": 0, "lg": 0 },
+  "fontFamily": "Source Han Sans SC, Noto Sans CJK SC, sans-serif"
+}

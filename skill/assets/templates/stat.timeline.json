@@ -1,0 +1,14 @@
+{
+  "version": "0.1",
+  "meta": { "title": "stat timeline" },
+  "duration": 3.0,
+  "fps": 60,
+  "loop": false,
+  "tracks": [
+    { "subject": "title", "action": "enter", "start": 0, "duration": 0.5, "params": { "from": "above" } },
+    { "subject": "tag", "action": "enter", "start": 0.4, "duration": 0.4, "params": { "from": "scale" } },
+    { "subject": "bar", "action": "enter", "start": 0.7, "duration": 0.5, "params": { "from": "left" } },
+    { "subject": "spark", "action": "enter", "start": 1.0, "duration": 0.5, "params": { "from": "below" } },
+    { "subject": "tag", "action": "emphasize", "start": 1.8, "duration": 0.5, "params": { "kind": "pulse" } }
+  ]
+}

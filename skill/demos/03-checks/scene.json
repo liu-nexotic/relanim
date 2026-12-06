@@ -1,0 +1,157 @@
+{
+  "version": "0.1",
+  "meta": {
+    "title": "03 · 静态断言"
+  },
+  "canvas": {
+    "aspect": "16:9",
+    "background": "bg",
+    "safe_area": "lg"
+  },
+  "regions": {
+    "top": {
+      "anchor": "top",
+      "coverage": 0.2,
+      "capacity": 1,
+      "pad": "lg"
+    },
+    "center": {
+      "anchor": "center",
+      "coverage": 0.5,
+      "capacity": 4,
+      "pad": "lg",
+      "flow": "row"
+    }
+  },
+  "entities": [
+    {
+      "id": "title",
+      "type": "text",
+      "content": {
+        "text": "断言是作者自己的合同"
+      },
+      "style": {
+        "font_size": "2xl",
+        "weight": "bold",
+        "color": "fg"
+      },
+      "region": "top"
+    },
+    {
+      "id": "c1",
+      "type": "rect",
+      "content": {
+        "rounding": "md"
+      },
+      "style": {
+        "fill": "primary",
+        "radius": "md"
+      },
+      "region": "center",
+      "tags": [
+        "item"
+      ]
+    },
+    {
+      "id": "c2",
+      "type": "rect",
+      "content": {
+        "rounding": "md"
+      },
+      "style": {
+        "fill": "secondary",
+        "radius": "md"
+      },
+      "region": "center",
+      "tags": [
+        "item"
+      ]
+    },
+    {
+      "id": "c3",
+      "type": "rect",
+      "content": {
+        "rounding": "md"
+      },
+      "style": {
+        "fill": "accent",
+        "radius": "md"
+      },
+      "region": "center",
+      "tags": [
+        "item"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "r-title",
+      "primitive": "centered",
+      "subject": "title",
+      "region": "top",
+      "params": {
+        "axis": "x"
+      }
+    },
+    {
+      "id": "r-row",
+      "primitive": "distributed",
+      "subjects": [
+        "c1",
+        "c2",
+        "c3"
+      ],
+      "params": {
+        "axis": "x",
+        "mode": "even",
+        "gap": "lg"
+      }
+    },
+    {
+      "id": "r-c1",
+      "primitive": "inside",
+      "subject": "c1",
+      "region": "center",
+      "params": {
+        "margin": "md"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "no-overlap",
+      "type": "no_overlap",
+      "subjects": [
+        "c1",
+        "c2",
+        "c3"
+      ]
+    },
+    {
+      "id": "min-gap",
+      "type": "min_gap",
+      "subjects": [
+        "c1",
+        "c2"
+      ],
+      "min": 8
+    },
+    {
+      "id": "title-inside",
+      "type": "within",
+      "subject": "title"
+    },
+    {
+      "id": "c1-in-region",
+      "type": "contains",
+      "subject": "c1",
+      "region": "center"
+    },
+    {
+      "id": "not-crowded",
+      "type": "density",
+      "region": "center",
+      "max": 4
+    }
+  ]
+}

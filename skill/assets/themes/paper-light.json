@@ -1,0 +1,17 @@
+{
+  "name": "paper-light",
+  "colors": {
+    "bg": "#f7f5ef",
+    "fg": "#1f2933",
+    "primary": "#2f6fed",
+    "secondary": "#7c5cff",
+    "accent": "#0e9f6e",
+    "muted": "#6b7280",
+    "success": "#0e9f6e",
+    "warning": "#d97706",
+    "danger": "#dc2626"
+  },
+  "radius": { "sm": 4, "md": 8, "lg": 16 },
+  "elevation": { "sm": 1, "md": 2, "lg": 3 },
+  "fontFamily": "Noto Serif CJK SC, Source Han Serif SC, Georgia, serif"
+}

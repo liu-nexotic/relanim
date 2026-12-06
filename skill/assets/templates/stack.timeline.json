@@ -1,0 +1,14 @@
+{
+  "version": "0.1",
+  "meta": { "title": "stack timeline" },
+  "duration": 3.2,
+  "fps": 60,
+  "loop": false,
+  "tracks": [
+    { "subject": "title", "action": "enter", "start": 0, "duration": 0.5, "params": { "from": "below", "distance": "lg" } },
+    { "subject": "item1", "action": "enter", "start": 0.4, "duration": 0.5, "params": { "from": "left" } },
+    { "subject": "item2", "action": "enter", "start": 0.7, "duration": 0.5, "params": { "from": "left" } },
+    { "subject": "item3", "action": "enter", "start": 1.0, "duration": 0.5, "params": { "from": "left" } },
+    { "subject": "title", "action": "emphasize", "start": 1.8, "duration": 0.5, "params": { "kind": "pulse" } }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "version": "0.1",
+  "meta": {
+    "title": "标题 + 条目",
+    "description": "模板 stack：一个标题 + 3 个条目，纵向等距、左对齐、错峰入场。"
+  },
+  "canvas": { "aspect": "16:9", "background": "bg", "safe_area": "lg" },
+  "regions": {
+    "top": { "anchor": "top", "coverage": 0.2, "capacity": 1, "pad": "lg" }
+  },
+  "entities": [
+    {
+      "id": "title",
+      "type": "text",
+      "content": { "text": "主标题" },
+      "style": { "font_size": "3xl", "weight": "bold", "color": "fg" },
+      "region": "top",
+      "tags": ["heading"]
+    },
+    {
+      "id": "item1",
+      "type": "text",
+      "content": { "text": "① 第一条" },
+      "style": { "font_size": "lg", "color": "muted" },
+      "tags": ["item"]
+    },
+    {
+      "id": "item2",
+      "type": "text",
+      "content": { "text": "② 第二条" },
+      "style": { "font_size": "lg", "color": "muted" },
+      "tags": ["item"]
+    },
+    {
+      "id": "item3",
+      "type": "text",
+      "content": { "text": "③ 第三条" },
+      "style": { "font_size": "lg", "color": "muted" },
+      "tags": ["item"]
+    }
+  ],
+  "relations": [
+    { "id": "r-title", "primitive": "centered", "subject": "title", "region": "top", "params": { "axis": "x" } },
+    { "id": "r-below", "primitive": "relative_to", "subject": "item1", "target": "title", "params": { "direction": "below", "gap": "xl" } },
+    { "id": "r-stack", "primitive": "distributed", "subjects": ["item1", "item2", "item3"], "params": { "axis": "y", "mode": "even", "gap": "lg" } },
+    { "id": "r-align2", "primitive": "aligned", "subject": "item2", "target": "item1", "strength": "medium", "params": { "edge": "left" } },
+    { "id": "r-align3", "primitive": "aligned", "subject": "item3", "target": "item1", "strength": "medium", "params": { "edge": "left" } }
+  ],
+  "checks": [
+    { "id": "no-overlap", "type": "no_overlap", "subjects": ["title", "item1", "item2", "item3"] },
+    { "id": "in-frame", "type": "within", "subject": "item3" }
+  ]
+}

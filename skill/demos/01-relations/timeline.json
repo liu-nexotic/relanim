@@ -1,0 +1,12 @@
+{
+  "version": "0.1",
+  "meta": { "title": "01 timeline" },
+  "duration": 2.8,
+  "fps": 60,
+  "tracks": [
+    { "subject": "title", "action": "enter", "start": 0, "duration": 0.5, "params": { "from": "above" } },
+    { "subject": "left", "action": "enter", "start": 0.4, "duration": 0.5, "params": { "from": "left" } },
+    { "subject": "right", "action": "enter", "start": 0.7, "duration": 0.5, "params": { "from": "right" } },
+    { "subject": "tag", "action": "enter", "start": 1.0, "duration": 0.4, "params": { "from": "scale" } }
+  ]
+}

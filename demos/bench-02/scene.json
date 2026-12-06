@@ -1,0 +1,50 @@
+{
+  "version": "0.1",
+  "meta": {
+    "title": "bench-02 · 中心图形与环绕标签",
+    "description": "中等场景：中心圆 + 4 个极坐标环绕标签（含轴对齐），底部一行 3 个胶囊（含分布与对齐）。零绝对坐标。"
+  },
+  "canvas": { "aspect": "16:9", "background": "bg", "safe_area": "lg" },
+  "regions": {
+    "center": { "anchor": "center", "coverage": 0.3, "capacity": 1, "pad": "lg" },
+    "bottom": { "anchor": "bottom", "coverage": 0.2, "capacity": 4, "pad": "lg", "flow": "row" }
+  },
+  "entities": [
+    {
+      "id": "hub",
+      "type": "circle",
+      "content": { "ratio": 1 },
+      "style": { "fill": "accent", "elevation": "md" },
+      "region": "center",
+      "tags": ["focus"]
+    },
+    { "id": "label-n", "type": "text", "content": { "text": "北" }, "style": { "font_size": "md", "align": "center", "color": "fg" }, "tags": ["ring-label"] },
+    { "id": "label-e", "type": "text", "content": { "text": "东" }, "style": { "font_size": "md", "align": "center", "color": "fg" }, "tags": ["ring-label"] },
+    { "id": "label-s", "type": "text", "content": { "text": "南" }, "style": { "font_size": "md", "align": "center", "color": "fg" }, "tags": ["ring-label"] },
+    { "id": "label-w", "type": "text", "content": { "text": "西" }, "style": { "font_size": "md", "align": "center", "color": "fg" }, "tags": ["ring-label"] },
+    { "id": "chip-a", "type": "badge", "content": { "text": "等距", "tone": "muted" } },
+    { "id": "chip-b", "type": "badge", "content": { "text": "对齐", "tone": "muted" } },
+    { "id": "chip-c", "type": "badge", "content": { "text": "分布", "tone": "muted" } },
+    { "id": "g-chips", "type": "group", "content": { "children": ["chip-a", "chip-b", "chip-c"] } }
+  ],
+  "relations": [
+    { "id": "r-hub-center", "primitive": "centered", "subject": "hub", "region": "center", "strength": "strong", "params": { "axis": "both" } },
+    { "id": "r-n", "primitive": "radial", "subject": "label-n", "target": "hub", "strength": "strong", "params": { "angle": "N", "distance": 200 } },
+    { "id": "r-e", "primitive": "radial", "subject": "label-e", "target": "hub", "strength": "strong", "params": { "angle": "E", "distance": 220 } },
+    { "id": "r-s", "primitive": "radial", "subject": "label-s", "target": "hub", "strength": "strong", "params": { "angle": "S", "distance": 200 } },
+    { "id": "r-w", "primitive": "radial", "subject": "label-w", "target": "hub", "strength": "strong", "params": { "angle": "W", "distance": 220 } },
+    { "id": "r-align-n", "primitive": "aligned", "subject": "label-n", "target": "hub", "strength": "medium", "params": { "edge": "center_x" } },
+    { "id": "r-align-s", "primitive": "aligned", "subject": "label-s", "target": "hub", "strength": "medium", "params": { "edge": "center_x" } },
+    { "id": "r-align-e", "primitive": "aligned", "subject": "label-e", "target": "hub", "strength": "medium", "params": { "edge": "center_y" } },
+    { "id": "r-align-w", "primitive": "aligned", "subject": "label-w", "target": "hub", "strength": "medium", "params": { "edge": "center_y" } },
+    { "id": "r-chips-in", "primitive": "inside", "subject": "g-chips", "region": "bottom", "strength": "strong", "params": { "margin": "sm" } },
+    { "id": "r-chips-dist", "primitive": "distributed", "subjects": ["chip-a", "chip-b", "chip-c"], "strength": "strong", "params": { "axis": "x", "mode": "even", "gap": "lg" } },
+    { "id": "r-chip-align-b", "primitive": "aligned", "subject": "chip-b", "target": "chip-a", "strength": "medium", "params": { "edge": "center_y" } },
+    { "id": "r-chip-align-c", "primitive": "aligned", "subject": "chip-c", "target": "chip-a", "strength": "medium", "params": { "edge": "center_y" } },
+    { "id": "r-chip-size", "primitive": "sized_like", "subject": "chip-c", "target": "chip-a", "strength": "medium", "params": { "dimension": "both", "scale": 1.0 } }
+  ],
+  "checks": [
+    { "id": "c-ring-noverlap", "type": "no_overlap", "subjects": ["hub", "label-n", "label-e", "label-s", "label-w"] },
+    { "id": "c-chips-gap", "type": "min_gap", "subjects": ["chip-a", "chip-b", "chip-c"], "min": 8 }
+  ]
+}
