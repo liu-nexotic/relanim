@@ -33,6 +33,7 @@ export const DEFAULTS = {
     dimension: "both", // sized_like.dimension
     scale: 1, // sized_like.scale
     angle: "E", // radial.angle
+    via: "elbow", // connects.via；elbow = 折线走线，straight = 直线
   },
   style: {
     fontSize: "md", // 16px
@@ -119,6 +120,7 @@ export const DEFAULT_BINDINGS = {
   "relation.dimension": [["scene", "/$defs/params_sized_like/properties/dimension"]],
   "relation.scale": [["scene", "/$defs/params_sized_like/properties/scale"]],
   "relation.angle": [["scene", "/$defs/params_radial/properties/angle"]],
+  "relation.via": [["scene", "/$defs/params_connects/properties/via"]],
 
   "style.fontSize": [["scene", "/$defs/style/properties/font_size"]],
   "style.weight": [["scene", "/$defs/style/properties/weight"]],

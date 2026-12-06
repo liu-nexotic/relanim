@@ -60,8 +60,9 @@
 | `sized_like` | 尺寸比照另一实体 | `dimension` `scale` | `A.w == B.w * s` |
 | `radial` | 以目标为圆心的极坐标放置 | `angle` `distance` | `A.cx - B.cx == d·cosθ` … |
 | `on_path` | 沿一条路径（或两点之间）定位 | `at` `path` | 曲线参数化取点 |
+| `connects` | 跨实体连线（端点由布局盒派生） | `from` `to` | `via`（`elbow`/`straight`） |
 
-> **9 个封顶（≤10）。** 合并说明见 `docs/adr/0005-relation-primitives.md`：
+> **10 个封顶（≤10）。** 合并说明见 `docs/adr/0005-relation-primitives.md`：
 > `left_of`+`right_of`+`above`+`below` → **`relative_to`**；
 > `centered_on`+`centered_in` → **`centered`**；
 > `align_*` 系列 → **`aligned`**；

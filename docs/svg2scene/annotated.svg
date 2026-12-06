@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  [ADR-0029] svg2scene 约定示例：手绘概念图 = 场景源码的"注释版"。
+  规则：只有带 data-ent / data-rel 的元素参与导入；x/y/width/height 一律忽略。
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"
+     data-canvas="16:9" data-theme="neon-night" data-title="网络拓扑（标注示例）">
+
+  <!-- 纯装饰图形：无 data-ent → 忽略 -->
+  <rect x="40" y="40" width="1520" height="820" fill="none" stroke="#334155" stroke-dasharray="6 6"/>
+
+  <!-- 区域定义（可选；未定义但被引用的区域会按名字做确定性兜底） -->
+  <g data-region-def='{"top":{"anchor":"top","coverage":0.18,"capacity":1,"pad":"lg"}}'/>
+
+  <!-- 标题 -->
+  <g data-ent="title" data-type="text" data-text="网络拓扑" data-region="top"
+     data-style='{"font_size":"3xl","weight":"bold","align":"center"}'>
+    <text x="800" y="120" text-anchor="middle">网络拓扑</text>
+  </g>
+
+  <!-- 芯片 -->
+  <g data-ent="soc" data-type="badge" data-text="MT7988A" data-tone="primary">
+    <rect x="640" y="220" width="220" height="64"/>
+    <text x="750" y="260">MT7988A</text>
+  </g>
+  <g data-ent="rtl" data-type="badge" data-text="RTL8272N" data-tone="accent">
+    <rect x="980" y="220" width="220" height="64"/>
+    <text x="1090" y="260">RTL8272N</text>
+  </g>
+
+  <!-- 端口 -->
+  <g data-ent="sfp1" data-type="badge" data-text="SFP+ #1 · 10G" data-tone="primary">
+    <rect x="1280" y="150" width="220" height="56"/>
+    <text x="1390" y="186">SFP+ #1 · 10G</text>
+  </g>
+  <g data-ent="sfp2" data-type="badge" data-text="SFP+ #2 · 10G" data-tone="primary">
+    <rect x="1280" y="300" width="220" height="56"/>
+    <text x="1390" y="336">SFP+ #2 · 10G</text>
+  </g>
+  <g data-ent="e25" data-type="badge" data-text="4 × 2.5G 电口" data-tone="warning">
+    <rect x="1280" y="420" width="220" height="56"/>
+    <text x="1390" y="456">4 × 2.5G 电口</text>
+  </g>
+  <g data-ent="e1g" data-type="badge" data-text="4 × 1G 电口 · CPU 直出" data-tone="success">
+    <rect x="1280" y="540" width="220" height="56"/>
+    <text x="1390" y="576">4 × 1G 电口 · CPU 直出</text>
+  </g>
+
+  <!-- 连线（arrow 实体，几何由 connects 派生） -->
+  <g data-ent="w1" data-type="arrow" data-head="end" data-style='{"stroke":"primary"}'/>
+  <g data-ent="w2" data-type="arrow" data-head="end" data-style='{"stroke":"primary"}'/>
+  <g data-ent="w3" data-type="arrow" data-head="end" data-style='{"stroke":"warning"}'/>
+  <g data-ent="w4" data-type="arrow" data-head="end" data-style='{"stroke":"success"}'/>
+
+  <!-- 关系（只写"谁相对谁怎样"，不写坐标） -->
+  <g data-rel='{"primitive":"centered","subject":"title","region":"top","params":{"axis":"x"}}'/>
+  <g data-rel='{"primitive":"relative_to","subject":"soc","target":"title","params":{"direction":"below","gap":"xl"}}'/>
+  <g data-rel='{"primitive":"centered","subject":"soc","target":"title","strength":"medium","params":{"axis":"x"}}'/>
+  <g data-rel='{"primitive":"relative_to","subject":"rtl","target":"soc","params":{"direction":"right","gap":"xl"}}'/>
+  <g data-rel='{"primitive":"aligned","subject":"rtl","target":"soc","strength":"medium","params":{"edge":"center_y"}}'/>
+  <g data-rel='{"primitive":"relative_to","subject":"sfp1","target":"rtl","params":{"direction":"right","gap":"xl"}}'/>
+  <g data-rel='{"primitive":"aligned","subject":"sfp1","target":"rtl","strength":"medium","params":{"edge":"center_y"}}'/>
+  <g data-rel='{"primitive":"relative_to","subject":"sfp2","target":"sfp1","params":{"direction":"below","gap":"lg"}}'/>
+  <g data-rel='{"primitive":"aligned","subject":"sfp2","target":"sfp1","strength":"medium","params":{"edge":"center_x"}}'/>
+  <g data-rel='{"primitive":"relative_to","subject":"e25","target":"sfp2","params":{"direction":"below","gap":"lg"}}'/>
+  <g data-rel='{"primitive":"aligned","subject":"e25","target":"sfp1","strength":"medium","params":{"edge":"center_x"}}'/>
+  <g data-rel='{"primitive":"relative_to","subject":"e1g","target":"e25","params":{"direction":"below","gap":"lg"}}'/>
+  <g data-rel='{"primitive":"aligned","subject":"e1g","target":"sfp1","strength":"medium","params":{"edge":"center_x"}}'/>
+  <g data-rel='{"primitive":"connects","subject":"w1","params":{"from":"soc:right","to":"rtl:left","via":"elbow"}}'/>
+  <g data-rel='{"primitive":"connects","subject":"w2","params":{"from":"rtl:right","to":"sfp2:left","via":"elbow"}}'/>
+  <g data-rel='{"primitive":"connects","subject":"w3","params":{"from":"rtl:right","to":"e25:left","via":"elbow"}}'/>
+  <g data-rel='{"primitive":"connects","subject":"w4","params":{"from":"soc:right","to":"e1g:left","via":"elbow"}}'/>
+</svg>

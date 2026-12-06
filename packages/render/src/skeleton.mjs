@@ -41,6 +41,7 @@ export function skeleton(scene, layout, theme) {
     entities.push({
       id,
       kind: e.type,
+      edge: layout.edges?.[id] ?? null,
       box: { x: box.x, y: box.y, w: box.w, h: box.h },
       tags: e.tags ?? [],
       content: {

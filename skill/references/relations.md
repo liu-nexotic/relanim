@@ -1,7 +1,7 @@
 # 布局层：关系原语（scene.json 的 relations[]）
 
 > 权威来源：`docs/schema/scene.schema.json` + `references/relation-primitives.md`。
-> 模型说"谁相对谁怎样"，坐标由 Kiwi 求解器算。**只有一个原语封顶 9 个**。
+> 模型说"谁相对谁怎样"，坐标由 Kiwi 求解器算。**只有一个原语封顶 10 个**。
 
 ```json
 { "id": "r1", "primitive": "relative_to", "subject": "item1", "target": "title",
@@ -10,7 +10,7 @@
 
 | 字段 | 必填 | 说明 |
 |:---|:---|:---|
-| `primitive` | ✅ | 闭集 9 种，见下 |
+| `primitive` | ✅ | 闭集 10 种，见下 |
 | `subject` | 多数✅ | 实体 id（`distributed` 用 `subjects` 数组 ≥2） |
 | `target` | ➖ | 参照实体 id；可用 `region` 代替 |
 | `region` | ➖ | 区域槽位名 |
@@ -28,7 +28,7 @@
 
 > **默认用 `strong`**。只在"绝不能破"时才写 `required` —— 两个互相矛盾的 `required` 会让整场无解。
 
-## 9 个原语
+## 10 个原语
 
 | 原语 | 语义 | `params` 必填 | 可选 |
 |:---|:---|:---|:---|
@@ -41,6 +41,7 @@
 | `sized_like` | 尺寸比照另一实体 | — | `dimension` `scale` |
 | `radial` | 极坐标环绕 | `distance` | `angle` |
 | `on_path` | 沿路径定位 | `at` | `path` |
+| `connects` | 跨实体连线（arrow/line 作 subject） | `from` `to` | `via` |
 
 ### 参数闭集
 
@@ -58,6 +59,8 @@
 | `scale` | 倍率（比例） | `1`（`sized_like`） |
 | `angle` | 0–360 或 `N` `NE` `E` `SE` `S` `SW` `W` `NW`（0=右，逆时针为正） | `E`（`radial`） |
 | `anchors` | 仅 `mode: "between"` 用，`["nodeA","nodeB"]` 两个端锚点 | 无 |
+| `from` / `to` | `<id>` 或 `<id>:left\|right\|top\|bottom` | 必填（connects） |
+| `via` | `elbow` `straight` | `elbow`（connects） |
 
 > 缺省值由 `npm run schema:defaults` 与 `packages/core/src/defaults.mjs` 双向锁定。
 > `direction` / `distance` / `at` / `distributed.axis` 在 schema 里是**必填**——
@@ -84,6 +87,8 @@
 { "primitive": "distributed", "subjects": ["s1", "s2"], "params": { "axis": "x", "mode": "between", "anchors": ["a", "b"] } }
 // 允许压边（角标）
 { "primitive": "overlaps", "subject": "badge1", "target": "img1", "strength": "medium", "params": { "mode": "edge", "min_overlap": 0 } }
+// 跨实体连线（arrow/line 作 subject；端点按边中点吸附，draw 沿折线生长）
+{ "primitive": "connects", "subject": "w1", "params": { "from": "soc:right", "to": "sfp1:left", "via": "elbow" } }
 ```
 
 ## 求解流水线（顺序固定，不必手写）

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 原语覆盖测试：**9 个关系原语逐条做语义断言**。
+// 原语覆盖测试：**10 个关系原语逐条做语义断言**。
 //
 // 这是 T-007 最核心的可行性证据 —— 「关系代数是否真的够表达力」不能靠"跑通不报错"回答，
 // 必须对每个原语的**几何语义**逐条断言（gap 是不是真的等于 gap、距离是不是真的等于 distance…）。
@@ -266,9 +266,45 @@ run("on_path/target 实体盒对角线 at 0.5", base(
   return [near(cx, l.x + l.w / 2) && near(cy, l.y + l.h / 2), `落在 target 盒中心（docs: 对角线插值，at=0.5 → 中心）`];
 });
 
-/* 覆盖性：9 个原语同场出现且不产生 unsupported note */
-run("原语覆盖：9/9 全部产生约束", base(
-  [rect("a"), rect("b"), rect("c"), text("d", "d"), rect("e"), rect("f")],
+/* 10. connects —— 端点贴两侧中点、折线包围盒成为 subject 盒 */
+run("connects/elbow (a:right → b:left)", base(
+  [rect("a"), rect("b"), { id: "w", type: "arrow", content: { head: "end" }, style: { stroke: "accent" } }],
+  [
+    { id: "r1", primitive: "centered", subject: "a", region: "l", strength: "strong", params: { axis: "both" } },
+    { id: "r2", primitive: "centered", subject: "b", region: "r", strength: "strong", params: { axis: "both" } },
+    { id: "r3", primitive: "connects", subject: "w", params: { from: "a:right", to: "b:left", via: "elbow" } },
+  ],
+  { l: { anchor: "left", coverage: 0.35, capacity: 1 }, r: { anchor: "right", coverage: 0.35, capacity: 1 } },
+), (res) => {
+  const a = res.boxes.a;
+  const b = res.boxes.b;
+  const w = res.boxes.w;
+  const e = res.edges.w;
+  if (!e || !Array.isArray(e.points)) return [false, "edges.w 缺失"];
+  const p0 = e.points[0];
+  const pN = e.points[e.points.length - 1];
+  const fromOk = near(w.x + p0[0], Rt(a)) && near(w.y + p0[1], a.y + a.h / 2);
+  const toOk = near(w.x + pN[0], b.x) && near(w.y + pN[1], b.y + b.h / 2);
+  return [fromOk && toOk, `端点贴 a.right(${Rt(a)}) / b.left(${b.x})，points=${e.points.length}，length=${e.length}`];
+});
+
+/* 11. connects/straight —— 两点直连（无折点） */
+run("connects/straight (a:right → b:left)", base(
+  [rect("a"), rect("b"), { id: "w", type: "line", content: {}, style: { stroke: "accent" } }],
+  [
+    { id: "r1", primitive: "centered", subject: "a", region: "l", strength: "strong", params: { axis: "both" } },
+    { id: "r2", primitive: "centered", subject: "b", region: "r", strength: "strong", params: { axis: "both" } },
+    { id: "r3", primitive: "connects", subject: "w", params: { from: "a:right", to: "b:left", via: "straight" } },
+  ],
+  { l: { anchor: "left", coverage: 0.35, capacity: 1 }, r: { anchor: "right", coverage: 0.35, capacity: 1 } },
+), (res) => {
+  const e = res.edges.w;
+  return [!!e && e.via === "straight" && e.points.length === 2, `via=${e?.via}，points=${e?.points?.length}`];
+});
+
+/* 覆盖性：10 个原语同场出现且不产生 unsupported note */
+run("原语覆盖：10/10 全部产生约束", base(
+  [rect("a"), rect("b"), rect("c"), text("d", "d"), rect("e"), rect("f"), rect("g")],
   [
     { id: "p1", primitive: "relative_to", subject: "a", target: "b", strength: "strong", params: { direction: "below" } },
     { id: "p2", primitive: "inside", subject: "b", target: "c", strength: "strong", params: { margin: "sm" } },
@@ -279,6 +315,7 @@ run("原语覆盖：9/9 全部产生约束", base(
     { id: "p7", primitive: "sized_like", subject: "b", target: "a", strength: "medium", params: { dimension: "width", scale: 1 } },
     { id: "p8", primitive: "radial", subject: "d", target: "c", strength: "medium", params: { angle: "N", distance: 140 } },
     { id: "p9", primitive: "on_path", subject: "f", strength: "weak", params: { at: 0.1, path: [[0, 0], [1, 1]] } },
+    { id: "p10", primitive: "connects", subject: "g", params: { from: "a:right", to: "b:left" } },
   ],
 ), (res) => {
   const notes = res.diagnostics.unsupported;
@@ -290,6 +327,6 @@ if (fails.length) {
   for (const f of fails) console.log(`  ${f}`);
   process.exit(1);
 }
-console.log(`PRIMITIVES OK ${oks.length}/${oks.length}（9 个原语逐条语义断言）`);
+console.log(`PRIMITIVES OK ${oks.length}/${oks.length}（10 个原语逐条语义断言）`);
 for (const o of oks) console.log(`  ${o}`);
 process.exit(0);

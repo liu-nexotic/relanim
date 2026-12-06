@@ -869,7 +869,8 @@
             "overlaps",
             "sized_like",
             "radial",
-            "on_path"
+            "on_path",
+            "connects"
           ]
         },
         "subject": {
@@ -1104,6 +1105,29 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "primitive"
+            ],
+            "properties": {
+              "primitive": {
+                "const": "connects"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "subject",
+              "params"
+            ],
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_connects"
+              }
+            }
+          }
         }
       ]
     },
@@ -1255,6 +1279,33 @@
               "maximum": 1
             }
           }
+        }
+      }
+    },
+    "endpoint": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(:(left|right|top|bottom))?$"
+    },
+    "params_connects": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/endpoint"
+        },
+        "to": {
+          "$ref": "#/$defs/endpoint"
+        },
+        "via": {
+          "enum": [
+            "elbow",
+            "straight"
+          ],
+          "default": "elbow"
         }
       }
     },

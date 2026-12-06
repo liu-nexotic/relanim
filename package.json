@@ -29,6 +29,7 @@
     "compile": "node packages/cli/bin/compile.mjs",
     "export": "node packages/cli/bin/export.mjs",
     "synth": "node packages/cli/bin/synth.mjs",
+    "svg2scene": "node packages/cli/bin/svg2scene.mjs",
     "local:verify": "node scripts/local-verify.mjs",
     "local:report": "node scripts/local-report.mjs",
     "feedback:meter": "node scripts/feedback-meter.mjs",
@@ -39,7 +40,7 @@
     "export:verify": "node scripts/export-verify.mjs",
     "regression:verify": "node scripts/regression-verify.mjs",
     "vlm:check": "node scripts/vlm/check.mjs",
-    "check": "node scripts/verify-dsl.mjs && node scripts/layout-verify.mjs --verbose && node scripts/gen-expected.mjs --check && node scripts/layout-primitives.mjs && node scripts/layout-hardening.mjs && node scripts/layout-determinism.mjs && node scripts/layout-bench.mjs && node scripts/timeline-verify.mjs && node scripts/e2e-verify.mjs && node scripts/feedback-meter.mjs && node scripts/feedback-faults.mjs && node scripts/diff-verify.mjs && node scripts/skill-verify.mjs && node scripts/export-verify.mjs && node scripts/regression-verify.mjs && node scripts/render-types.mjs && node scripts/schema-defaults.mjs && node scripts/schema-consumed.mjs"
+    "check": "node scripts/verify-dsl.mjs && node scripts/layout-verify.mjs --verbose && node scripts/gen-expected.mjs --check && node scripts/layout-primitives.mjs && node scripts/layout-hardening.mjs && node scripts/layout-determinism.mjs && node scripts/layout-bench.mjs && node scripts/timeline-verify.mjs && node scripts/e2e-verify.mjs && node scripts/feedback-meter.mjs && node scripts/feedback-faults.mjs && node scripts/diff-verify.mjs && node scripts/skill-verify.mjs && node scripts/export-verify.mjs && node scripts/regression-verify.mjs && node scripts/render-types.mjs && node scripts/schema-defaults.mjs && node scripts/schema-consumed.mjs && node scripts/svg2scene-verify.mjs"
   },
   "dependencies": {
     "kiwi.js": "^1.1.3"

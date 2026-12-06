@@ -51,6 +51,58 @@ const inside = (inner, outer) =>
   inner.x + inner.w <= outer.x + outer.w + 1e-4 && inner.y + inner.h <= outer.y + outer.h + 1e-4;
 
 /* ------------------------------------------------------------------ */
+/* [ADR-0028] connects：跨实体连线（端点由布局结果派生，不进求解器）    */
+/* ------------------------------------------------------------------ */
+
+const centerOf = (b) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
+
+/** 点在某条边上的锚点（左边中点 / 右边中点 / 上边中点 / 下边中点） */
+export function pointOnSide(b, side) {
+  const c = centerOf(b);
+  if (side === "left") return [b.x, c.y];
+  if (side === "right") return [b.x + b.w, c.y];
+  if (side === "top") return [c.x, b.y];
+  return [c.x, b.y + b.h];
+}
+
+/** 缺省边：按两盒中心的相对方位自动选（from 朝对方，to 朝来方） */
+export function autoSide(a, b, role) {
+  const ca = centerOf(a);
+  const cb = centerOf(b);
+  const dx = cb.x - ca.x;
+  const dy = cb.y - ca.y;
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    if (role === "from") return dx >= 0 ? "right" : "left";
+    return dx >= 0 ? "left" : "right";
+  }
+  if (role === "from") return dy >= 0 ? "bottom" : "top";
+  return dy >= 0 ? "top" : "bottom";
+}
+
+/** 折线走线：水平边进 → 中点竖移 → 水平边出；混合边走一次 L 折 */
+export function elbowPoints(p0, s0, p1, s1) {
+  const [fx, fy] = p0;
+  const [tx, ty] = p1;
+  const horiz = (s) => s === "left" || s === "right";
+  if (horiz(s0) && horiz(s1)) {
+    const mx = (fx + tx) / 2;
+    return [[fx, fy], [mx, fy], [mx, ty], [tx, ty]];
+  }
+  if (!horiz(s0) && !horiz(s1)) {
+    const my = (fy + ty) / 2;
+    return [[fx, fy], [fx, my], [tx, my], [tx, ty]];
+  }
+  if (horiz(s0)) return [[fx, fy], [tx, fy], [tx, ty]];
+  return [[fx, fy], [fx, ty], [tx, ty]];
+}
+
+const polylineLength = (pts) => {
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  return total;
+};
+
+/* ------------------------------------------------------------------ */
 
 export function compile(scene, options = {}) {
   const canvas = canvasSize(scene?.canvas?.aspect ?? "16:9");
@@ -268,6 +320,7 @@ export function compile(scene, options = {}) {
   };
   for (const rel of relations) {
     if (rel.primitive === "overlaps" && rel.subject && rel.target) markPair(rel.subject, rel.target);
+    if (rel.primitive === "connects") continue; // 连线在步骤 11c 另行派生（不进求解器）
     const ids = rel.subjects ? rel.subjects.slice() : rel.subject ? [rel.subject] : [];
     for (const a of ids) for (const b of ids) if (a !== b) markPair(a, b);
     for (const a of ids) if (rel.target) markPair(a, rel.target);
@@ -447,9 +500,11 @@ export function compile(scene, options = {}) {
     }
   }
   const separated = [];
+  const connectSubjects = new Set(relations.filter((r) => r.primitive === "connects" && r.subject).map((r) => r.subject));
   for (let iter = 0; iter < 4; iter++) {
     let moved = false;
     for (const [a, b] of pairs) {
+      if (connectSubjects.has(a) || connectSubjects.has(b)) continue;
       const A = boxes[a]; const B = boxes[b];
       if (!A || !B || !intersects(A, B)) continue;
       const penX = Math.min(A.x + A.w - B.x, B.x + B.w - A.x);
@@ -495,6 +550,60 @@ export function compile(scene, options = {}) {
     const x2 = kids.map((c) => boxes[c].x + boxes[c].w);
     const y2 = kids.map((c) => boxes[c].y + boxes[c].h);
     boxes[e.id] = { x: round3(Math.min(...xs)), y: round3(Math.min(...ys)), w: round3(Math.max(...x2) - Math.min(...xs)), h: round3(Math.max(...y2) - Math.min(...ys)) };
+  }
+
+  /* --- 11c. connects 连线：端点跟随最终盒（碰撞分离/钳制之后派生） ----
+   * [ADR-0028] 只解位置、不确定尺寸的引擎里，连线的几何是**派生量**：
+   *   subject（arrow/line）的盒子被重定义为折线包围盒；points 存局部坐标。
+   *   这样 draw 动作（stroke_progress）可以直接沿折线生长，无需新动作。
+   */
+  const edges = {};
+  const EDGE_SIDES = new Set(["left", "right", "top", "bottom"]);
+  const parseEndpoint = (v) => {
+    if (typeof v !== "string") return null;
+    const m = /^([a-z][a-z0-9_-]*)(?::(left|right|top|bottom))?$/.exec(v);
+    if (!m || !boxes[m[1]]) return null;
+    const side = m[2] ?? null;
+    if (side !== null && !EDGE_SIDES.has(side)) return null;
+    return { id: m[1], side };
+  };
+  for (const rel of relations) {
+    if (rel.primitive !== "connects") continue;
+    const subj = rel.subject;
+    if (!subj || !boxes[subj]) { notes.push(`connects:${rel.id}: subject 不是有效实体 → 跳过`); continue; }
+    const f = parseEndpoint(rel.params?.from);
+    const t = parseEndpoint(rel.params?.to);
+    if (!f || !t) { notes.push(`connects:${rel.id}: from/to 悬空或格式错误（期望 id 或 id:side）→ 跳过`); continue; }
+    if (f.id === t.id) { notes.push(`connects:${rel.id}: from/to 指向同一实体 → 跳过`); continue; }
+    const A = boxes[f.id];
+    const B = boxes[t.id];
+    const fSide = f.side ?? autoSide(A, B, "from");
+    const tSide = t.side ?? autoSide(A, B, "to");
+    const p0 = pointOnSide(A, fSide);
+    const p1 = pointOnSide(B, tSide);
+    const via = rel.params?.via ?? DEFAULTS.relation.via;
+    const raw = via === "straight" ? [p0, p1] : elbowPoints(p0, fSide, p1, tSide);
+    const pts = [];
+    for (const p of raw) {
+      const q = pts[pts.length - 1];
+      if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6) pts.push(p);
+    }
+    if (pts.length < 2) { notes.push(`connects:${rel.id}: 连线长度为零 → 跳过`); continue; }
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    const bx = Math.min(...xs);
+    const by = Math.min(...ys);
+    const bw = Math.max(1, Math.max(...xs) - bx);
+    const bh = Math.max(1, Math.max(...ys) - by);
+    boxes[subj] = { x: round3(bx), y: round3(by), w: round3(bw), h: round3(bh) };
+    edges[subj] = {
+      from: `${f.id}:${fSide}`,
+      to: `${t.id}:${tSide}`,
+      via,
+      length: round3(polylineLength(pts)),
+      points: pts.map(([px, py]) => [round3(px - bx), round3(py - by)]),
+    };
+    if (rel.subject) markPair(f.id, t.id);
   }
 
   /* --- 11b. min_overlap 复核（碰撞分离/安全区钳制之后仍要满足） -------- */
@@ -566,6 +675,7 @@ export function compile(scene, options = {}) {
     canvas,
     safe_area: safe,
     boxes,
+    edges,
     order,
     regions: Object.fromEntries(
       [...regions].map(([n, R]) => [n, { box: R.box, inner: R.inner, slots: (slots.get(n) ?? []).length, assigned: (assign.get(n) ?? []).length }]),

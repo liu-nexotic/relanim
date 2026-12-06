@@ -23,6 +23,7 @@ export const CONSUMED = {
   sized_like: ["dimension", "scale"],
   radial: ["angle", "distance"],
   on_path: ["at", "path"],
+  connects: ["from", "to", "via"],
 
   // ---- 动作（docs/schema/timeline.schema.json 的 $defs/params_*） ----
   enter: ["from", "distance"],

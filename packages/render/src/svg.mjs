@@ -104,6 +104,52 @@ function revealText(text, p) {
   return chars.slice(0, Math.max(0, Math.round(chars.length * p))).join("");
 }
 
+/**
+ * [ADR-0028] connects 折线：局部坐标点列 → polyline（可被 draw 动作沿长度生长）。
+ * `head` 为真时在末端画箭头三角（方向取最后一个非零段）。
+ */
+function edgeElement(ent, state, theme, stroke, head) {
+  const pts = ent.edge.points;
+  const lineColor = stroke === "none" ? resolveColor("fg", theme) : stroke;
+  let len = 0;
+  for (let i = 1; i < pts.length; i++) {
+    len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  }
+  const children = [
+    el("polyline", {
+      points: pts.map((p) => `${W(p[0])},${W(p[1])}`).join(" "),
+      fill: "none",
+      stroke: lineColor,
+      "stroke-width": "2",
+      "stroke-linejoin": "round",
+      "stroke-linecap": "round",
+      ...dashAttrs(len, state.stroke_progress),
+    }),
+  ];
+  if (head) {
+    let i = pts.length - 1;
+    while (i > 0 && Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) < 1e-6) i--;
+    if (i > 0) {
+      const [ax, ay] = pts[i - 1];
+      const [bx, by] = pts[i];
+      const dx = bx - ax;
+      const dy = by - ay;
+      const d = Math.hypot(dx, dy) || 1;
+      const ux = dx / d;
+      const uy = dy / d;
+      const hl = 9;
+      const hw = 5;
+      const px = -uy;
+      const py = ux;
+      children.push(el("polygon", {
+        points: `${W(bx)},${W(by)} ${W(bx - ux * hl + px * hw)},${W(by - uy * hl + py * hw)} ${W(bx - ux * hl - px * hw)},${W(by - uy * hl - py * hw)}`,
+        fill: lineColor,
+      }));
+    }
+  }
+  return el("g", {}, { children });
+}
+
 /** 形状几何（在 [0,w]×[0,h] 的局部坐标里） */
 function body(ent, state, theme, fill) {
   const { w, h } = state;
@@ -146,6 +192,9 @@ function body(ent, state, theme, fill) {
       return el("polygon", { points: `${W(w / 2)},0 ${W(w)},${W(h)} 0,${W(h)}`, fill, ...strokeAttrs(stroke) });
 
     case "line": {
+      if (ent.edge && Array.isArray(ent.edge.points) && ent.edge.points.length >= 2) {
+        return edgeElement(ent, state, theme, stroke, false);
+      }
       // 方向决定几何：竖直 = 沿 y 走满 h（布局给 lines 的盒是 2×240 / 240×2，
       // 见 packages/layout/src/units.mjs）。水平分支保持原样（既有产物字节不变）。
       const vertical = ent.content.orientation === "vertical";
@@ -162,6 +211,9 @@ function body(ent, state, theme, fill) {
     }
 
     case "arrow": {
+      if (ent.edge && Array.isArray(ent.edge.points) && ent.edge.points.length >= 2) {
+        return edgeElement(ent, state, theme, stroke, (ent.content.head ?? "end") !== "none");
+      }
       const len = w - 12;
       return el("g", {}, {
         children: [
