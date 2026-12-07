@@ -2,6 +2,7 @@
 <!--
   [ADR-0029] svg2scene 约定示例：手绘概念图 = 场景源码的"注释版"。
   规则：只有带 data-ent / data-rel 的元素参与导入；x/y/width/height 一律忽略。
+  L4-A：文字实体必须给 data-bbox（精确源几何）；不接受文字自动近似。
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"
      data-canvas="16:9" data-theme="neon-night" data-title="网络拓扑（标注示例）">
@@ -14,34 +15,35 @@
 
   <!-- 标题 -->
   <g data-ent="title" data-type="text" data-text="网络拓扑" data-region="top"
+     data-bbox="640 80 320 64"
      data-style='{"font_size":"3xl","weight":"bold","align":"center"}'>
     <text x="800" y="120" text-anchor="middle">网络拓扑</text>
   </g>
 
   <!-- 芯片 -->
-  <g data-ent="soc" data-type="badge" data-text="MT7988A" data-tone="primary">
+  <g data-ent="soc" data-type="badge" data-text="MT7988A" data-tone="primary" data-bbox="640 220 220 64">
     <rect x="640" y="220" width="220" height="64"/>
     <text x="750" y="260">MT7988A</text>
   </g>
-  <g data-ent="rtl" data-type="badge" data-text="RTL8272N" data-tone="accent">
+  <g data-ent="rtl" data-type="badge" data-text="RTL8272N" data-tone="accent" data-bbox="980 220 220 64">
     <rect x="980" y="220" width="220" height="64"/>
     <text x="1090" y="260">RTL8272N</text>
   </g>
 
   <!-- 端口 -->
-  <g data-ent="sfp1" data-type="badge" data-text="SFP+ #1 · 10G" data-tone="primary">
+  <g data-ent="sfp1" data-type="badge" data-text="SFP+ #1 · 10G" data-tone="primary" data-bbox="1280 150 220 56">
     <rect x="1280" y="150" width="220" height="56"/>
     <text x="1390" y="186">SFP+ #1 · 10G</text>
   </g>
-  <g data-ent="sfp2" data-type="badge" data-text="SFP+ #2 · 10G" data-tone="primary">
+  <g data-ent="sfp2" data-type="badge" data-text="SFP+ #2 · 10G" data-tone="primary" data-bbox="1280 300 220 56">
     <rect x="1280" y="300" width="220" height="56"/>
     <text x="1390" y="336">SFP+ #2 · 10G</text>
   </g>
-  <g data-ent="e25" data-type="badge" data-text="4 × 2.5G 电口" data-tone="warning">
+  <g data-ent="e25" data-type="badge" data-text="4 × 2.5G 电口" data-tone="warning" data-bbox="1280 420 220 56">
     <rect x="1280" y="420" width="220" height="56"/>
     <text x="1390" y="456">4 × 2.5G 电口</text>
   </g>
-  <g data-ent="e1g" data-type="badge" data-text="4 × 1G 电口 · CPU 直出" data-tone="success">
+  <g data-ent="e1g" data-type="badge" data-text="4 × 1G 电口 · CPU 直出" data-tone="success" data-bbox="1280 540 220 56">
     <rect x="1280" y="540" width="220" height="56"/>
     <text x="1390" y="576">4 × 1G 电口 · CPU 直出</text>
   </g>

@@ -148,6 +148,8 @@
 | [0025](0025-declared-keys-must-be-consumed.md) | 每个声明的键要么生效、要么从 DSL 消失（`min_overlap` 实现 / `morph` 收窄 / `image.src` 实现 + 第 18 道闸门） | accepted | 2026-12-06 |
 | [0026](0026-vlm-backend-pluggable.md) | VLM 后端可插拔：无隐式默认端点，`managed` 仅限本机，skill 与模型解耦 | accepted | 2026-12-06 |
 | [0027](0027-vlm-local-lifecycle.md) | VLM 本地生命周期：显式 `localStart` + 服务端闲置 120s 退出 | accepted | 2026-12-06 |
+| [0028](0028-connects-relation.md) | `connects`：跨实体端口级连线（第 10 个关系原语） | accepted | 2026-12-07 |
+| [0029](0029-svg2scene-import.md) | `svg2scene`：手写 SVG 注解导入（只映射声明，不猜坐标） | accepted | 2026-12-07 |
 
 > **2026-10-17, ranim-09（真实使用测试的缺陷修复）**：新增 **0022**。
 > 三条要记住的：① `line` 的几何**由 `content.orientation` 决定**（竖直 = 沿 y 走满 h）；

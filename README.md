@@ -105,21 +105,21 @@ node skill/scripts/relanim.mjs compile <dir> -o out.html
 | 时间轴层 | 何时发生 | 动作 + 关键帧 → `sample(t)` 纯函数 | `packages/timeline/` |
 | 渲染层 | 编译输出 | 布局 + 时间轴 → SVG / 单文件 HTML | `packages/render/` |
 
-- **闭集**：12 种实体、9 个关系原语、11 个动作、10 种缓动。
+- **闭集**：12 种实体、10 个关系原语、11 个动作、10 种缓动。
 - **硬规则**：DSL 零绝对坐标；布局字节级确定性；五通道反馈有 token 硬上限。
 
 ## 已经验证到什么程度
 
 | 证据 | 结果 |
 |:---|:---|
-| `npm run check` | **18 道闸门**，Linux / Windows 11 均实测全绿 |
+| `npm run check` | **19 道闸门**，Linux / Windows 11 均实测全绿 |
 | 场景回归 | **35 场景 × 5 帧 = 307 条断言**，基准只读 |
 | 布局确定性 | 100 runs/bench 字节一致 + 跨进程 3/3 |
 | 性能 | 30 实体 1080p 中位数 **≈3.1 ms** |
 | 反馈预算 | 正常态五通道合计 **10 tok < 100** |
 | 导出 | 48/48；ffprobe 逐帧复核 + 纯 JS 容器解析交叉验证 |
 | 实体渲染 | 12 种类型逐一断言 42/42（闭集扩容会先红） |
-| schema 契约 | 默认值 60/60 · 62/62；参数消费 20/20 groups · 41/41 keys |
+| schema 契约 | 默认值 61/61 · 63/63；参数消费 21/21 groups · 44/44 keys |
 
 闸门全部带**负向对照**：篡改快照、改关系方向、删通道、注入渲染 bug 都会判红并点名。
 
@@ -127,7 +127,7 @@ node skill/scripts/relanim.mjs compile <dir> -o out.html
 
 ```
 packages/     core / layout / timeline / render / feedback / export / cli
-scripts/      18 道闸门 + 回归快照 + VLM 验收
+scripts/      19 道闸门 + 回归快照 + VLM 验收
 skill/        Agent Skill（SKILL.md + references + CLI + assets + demos）
 demos/        3 个手写基准场景
 docs/         design / roadmap / schema / ADR

@@ -7,7 +7,7 @@
 > Intel Arc Pro B60（OpenVINO `GPU.1`）· Node 26.14.0 · Python 3.14 ·
 > MSYS2 ffmpeg 9.1（`--enable-librsvg`）· OpenVINO 2026.5.0。
 >
-> **当前状态**：`npm run check` **18/18 全绿**（Windows 实测）；
+> **当前状态**：`npm run check` **19/19 全绿**（Windows 实测）；
 > 本地 Qwen3-VL-8B 已从 ModelScope 下载并校验（30 文件 / 5.09 GB），
 > **VLM 验收实测：bench-01 9/9 · 夹具 8/8**（见 §4）。
 
@@ -40,14 +40,14 @@ npm.cmd ci
 ## 2. 先跑什么
 
 ```powershell
-npm.cmd run check                       # 18 道，约 1 分钟（含 ffmpeg 导出）
+npm.cmd run check                       # 19 道，约 1 分钟（含 ffmpeg 导出）
 node scripts/export-verify.mjs          # → EXPORT OK 48/48
 node scripts/vlm/check.mjs --help       # 本地/云端 VLM 验收的用法
 ```
 
-`npm run check` 的 18 道：DSL / 布局 ×6 / 时间轴 / E2E / 反馈 ×3 / 差异 /
-skill / export / regression / render-types / schema-defaults / schema-consumed。
-**只有 `export-verify` 依赖 ffmpeg**；没有 ffmpeg 时其余 17 道仍应全绿。
+`npm run check` 的 19 道：DSL / 布局 ×6 / 时间轴 / E2E / 反馈 ×3 / 差异 /
+skill / export / regression / render-types / schema-defaults / schema-consumed / svg2scene。
+**只有 `export-verify` 依赖 ffmpeg**；没有 ffmpeg 时其余 18 道仍应全绿。
 
 ## 3. 已知的 Windows 差异
 
