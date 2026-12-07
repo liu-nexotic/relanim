@@ -7,8 +7,9 @@ import { DEFAULTS } from "../../core/index.mjs";
 
 export const SIZE_TOKENS = { none: 0, xs: 4, sm: 8, md: 16, lg: 24, xl: 40 };
 
+// [ADR-0034] 1080p 基准字号刻度（1920×1080 下可读性校准）
 export const FONT_TOKENS = {
-  xs: 12, sm: 14, md: 16, lg: 20, xl: 24, "2xl": 32, "3xl": 40, "4xl": 52,
+  xs: 14, sm: 18, md: 22, lg: 26, xl: 32, "2xl": 42, "3xl": 54, "4xl": 68,
 };
 
 /** 画布基准边：长边固定 1080（1080p 基准），另一条边按比例取整 */
@@ -110,11 +111,20 @@ export function entitySize(entity) {
   const fs = FONT_TOKENS[style.font_size] ?? FONT_TOKENS[DEFAULTS.style.fontSize];
   const content = entity.content || {};
   switch (entity.type) {
-    case "text":
-      return { w: textWidth(content.text, fs), h: fs * 1.4 };
+    case "text": {
+      const subFs = Math.max(12, Math.round(fs * 0.62));
+      const extraLines = (content.subtitle ? [content.subtitle] : []).concat(Array.isArray(content.lines) ? content.lines : []);
+      const maxW = Math.max(textWidth(content.text, fs), ...extraLines.map((l) => textWidth(l, subFs)));
+      const h = fs * 1.4 + extraLines.length * (subFs * 1.45);
+      return { w: maxW, h };
+    }
     case "badge": {
       const pad = SIZE_TOKENS.md;
-      return { w: textWidth(content.text, fs) + 2 * pad, h: fs * 1.4 + 2 * SIZE_TOKENS.sm };
+      const subFs = Math.max(12, Math.round(fs * 0.72));
+      const extraLines = (content.subtitle ? [content.subtitle] : []).concat(Array.isArray(content.lines) ? content.lines : []);
+      const maxW = Math.max(textWidth(content.text, fs), ...extraLines.map((l) => textWidth(l, subFs)));
+      const h = fs * 1.4 + extraLines.length * (subFs * 1.45) + 2 * SIZE_TOKENS.sm;
+      return { w: maxW + 2 * pad, h };
     }
     case "rect":
       return { w: 160, h: 100 };
@@ -130,7 +140,17 @@ export function entitySize(entity) {
     case "arrow":
       return content.style === "elbow" ? { w: 160, h: 120 } : { w: 240, h: 2 };
     case "image": {
+      // [ADR-0025 §2.3] image 固有尺寸：fit=contain/fill 时可声明 `ratio`（宽高比，
+      // 数值型比例值，与 circle.ratio / progress.value 同类，不违反零坐标）。
+      // 未声明 ratio → 维持 240×180 历史缺省（既有场景字节级零回归）。
       const fit = content.fit ?? DEFAULTS.content.fit;
+      const ratio = typeof content.ratio === "number" && Number.isFinite(content.ratio)
+        ? Math.min(Math.max(content.ratio, 0.2), 5)
+        : null;
+      if (ratio !== null) {
+        const h = 180;
+        return { w: Math.round(180 * ratio), h };
+      }
       return fit === "contain" ? { w: 240, h: 180 } : { w: 320, h: 180 };
     }
     case "icon":

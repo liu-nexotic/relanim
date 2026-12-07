@@ -31,11 +31,11 @@
     "entities": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 12,
+      "maxItems": 24,
       "items": {
         "$ref": "#/$defs/entity"
       },
-      "description": "DSL 侧设计约束：限制模型输出规模以保 token 效率。**不代表引擎能力上限** —— 引擎实测 30 实体 median 1.8ms（上限 50ms）。见 ADR-0010 §5"
+      "description": "DSL 侧设计约束：限制模型输出规模以保 token 效率（ADR-0033：12→24，手绘分镜导入的实体数由源图决定）。**不代表引擎能力上限** —— 引擎实测 30 实体 median 1.8ms（上限 50ms）。见 ADR-0010 §5"
     },
     "relations": {
       "type": "array",
@@ -183,6 +183,231 @@
             "type": "string"
           },
           "uniqueItems": true
+        },
+        "theme": {
+          "type": "string",
+          "minLength": 1,
+          "description": "[ADR-0034] 场景推荐主题名（命令行 --theme 可覆盖）"
+        },
+        "source": {
+          "$ref": "#/$defs/metaSource"
+        },
+        "layout": {
+          "$ref": "#/$defs/metaLayout"
+        }
+      }
+    },
+    "metaSource": {
+      "type": "object",
+      "description": "[ADR-0030] storyboard 源溯源：手绘分镜 SVG 是几何事实源。bbox 数组是源几何数据（viewBox 坐标），不是实体层坐标 —— 实体层仍零坐标（AGENTS.md §2.3 的 ADR 豁免见 ADR-0030 §2.4）。",
+      "required": [
+        "kind",
+        "sha256",
+        "geometry"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "svg"
+        },
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "viewBox": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "geometry": {
+          "$ref": "#/$defs/sourceGeometry"
+        }
+      }
+    },
+    "sourceGeometry": {
+      "type": "object",
+      "required": [
+        "version",
+        "source",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "0.1"
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "sha256",
+            "viewBox"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "viewBox": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        "entities": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/sourceEntityGeom"
+          }
+        },
+        "unannotated": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "tag",
+              "bbox"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "tag": {
+                "type": "string"
+              },
+              "bbox": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "unsupported": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "sourceEntityGeom": {
+      "type": "object",
+      "required": [
+        "z",
+        "bbox",
+        "bboxSource",
+        "derived"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "z": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bbox": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number"
+              },
+              "description": "[x, y, w, h]，viewBox 坐标（已减 min-x/min-y、含全部 transform）"
+            }
+          ]
+        },
+        "bboxSource": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "data-bbox",
+                "shape",
+                "path"
+              ]
+            }
+          ]
+        },
+        "derived": {
+          "type": "boolean",
+          "description": "true = 无源 bbox，几何由 connects 端点派生（仅连线 subject 允许）"
+        },
+        "wire": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "description": "connects 源折线（viewBox 坐标）；pinned 布局直接采用，不再派生"
+        }
+      }
+    },
+    "metaLayout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "relational",
+            "storyboard"
+          ],
+          "description": "缺省 relational（关系代数求解）；storyboard = pinned（ADR-0030）"
+        },
+        "fidelity": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "[ADR-0031] 几何级保真度阈值；缺省 align≥0.95 · order=1 · centerDelta≤0.03",
+          "properties": {
+            "align": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "order": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "centerDelta": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
         }
       }
     },
@@ -297,6 +522,24 @@
             "right"
           ],
           "default": "left"
+        },
+        "valign": {
+          "enum": [
+            "top",
+            "middle",
+            "bottom"
+          ],
+          "default": "middle"
+        },
+        "variant": {
+          "enum": [
+            "solid",
+            "tinted",
+            "outline",
+            "dashed",
+            "card"
+          ],
+          "default": "solid"
         },
         "color": {
           "$ref": "#/$defs/colorToken",
@@ -626,6 +869,15 @@
           "type": "string",
           "minLength": 1
         },
+        "subtitle": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "format": {
           "enum": [
             "plain",
@@ -718,6 +970,19 @@
             "curved",
             "elbow"
           ]
+        },
+        "thickness": {
+          "enum": [
+            "thin",
+            "md",
+            "thick"
+          ]
+        },
+        "dashed": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
         }
       }
     },
@@ -742,6 +1007,12 @@
           ],
           "default": "cover",
           "description": "渲染层的 preserveAspectRatio：cover = xMidYMid slice · contain = xMidYMid meet · fill = none"
+        },
+        "ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 5,
+          "description": "声明式宽高比（宽/高，数值型比例值，非坐标；与 circle.ratio 同类）。布局层据此推导 image 固有尺寸（高基准 180）。未声明时保持 240×180 历史缺省。见 ADR-0035。"
         },
         "alt": {
           "type": "string"
@@ -778,6 +1049,18 @@
         "text": {
           "type": "string",
           "minLength": 1
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tag": {
+          "type": "string"
         },
         "tone": {
           "$ref": "#/$defs/colorToken",

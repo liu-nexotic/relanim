@@ -14,10 +14,10 @@ ADR-0023 把"看渲染帧"建成了一条独立验收通道，但实现把**部�
 
 | 位置 | 焊死的东西 |
 |:---|:---|
-| `client.mjs` | `BASE = VL_BASE ?? "http://127.0.0.1:8082"`、`MODEL = VL_MODEL ?? "qwen3-vl-8b"` |
+| `client.mjs` | `BASE = VL_BASE ?? "http://127.0.0.1:<port>"`、`MODEL = VL_MODEL ?? "qwen3-vl-8b"` |
 | `client.mjs` | 无 `Authorization` 头 → 云端 API 打不了 |
 | `check.mjs` | 无条件 `vl start/stop`（Linux 专有命令） |
-| `skill/**` | 直接写"需要本地 vl :8082"、"本地 Qwen3-VL" |
+| `skill/**` | 直接写"需要本地 vl 端点"、"本地 VLM" |
 
 而人马上要在 **Windows 11** 上验证平台可用性，本地 `vl`（OpenVINO + Intel Arc）**只在 Linux**。
 skill 的目标用户只需要"一个会看图、会报框的模型"，不该知道宿主用的是本地 8B 还是云端 flash。
@@ -55,7 +55,7 @@ skill 的目标用户只需要"一个会看图、会报框的模型"，不该知
 
 - **框架只该依赖接口，不该依赖部署**。OpenAI 兼容的 `/chat/completions` 是这两类端点的公共面；
   端口、模型名、key、起停方式都是**环境属性**，属于配置。
-- **静默默认 = 换环境就神秘失败**。`127.0.0.1:8082` 在开发机上"总是能跑"，交付到 Windows 上
+- **静默默认 = 换环境就神秘失败**。`127.0.0.1:<port>` 在开发机上"总是能跑"，交付到 Windows 上
   就变成 ECONNREFUSED + 一句"VLM 不可用"，用户无从知道该配什么。显式报错把"缺配置"变成
   一条带两条示例的可操作信息。
 - **managed 必须与"端点在哪"绑定**。让工具去 `vl stop` 一个云端端点不仅无意义，还会掩盖

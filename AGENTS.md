@@ -136,25 +136,15 @@ relanim/
 └── var/                 # 生成物/截图（gitignore）
 ```
 
-## 5. 环境（本机）
+## 5. 环境
 
-| 项 | 值 |
+| 项 | 要求 |
 |:---|:---|
-| 仓库位置 | **`~/relanim`**（真身，非软链） |
-| 工作区根 | `~/`（`wsctl` 的 `WS_ROOT`） |
-| GPU（计算） | **Intel Arc Pro B60**，22.71 GiB，OpenVINO 设备名 **`GPU.1`** |
-| GPU（图形） | UHD 770（`GPU.0` / i915）驱动显示 |
-| CPU | Intel Core 7 251TE，**32 逻辑核**，governor=`powersave`（未调优） |
-| 内存 | **30.5 GiB** + swap 40 GiB（8 GiB 分区 + 32 GiB `/data/swapfile`，已进 fstab） |
-| 磁盘 | `/` 52G 可用 · **`/data` 683G 可用** → 模型/venv 一律放 `/data` |
-| 本地推理 | `webgen`（27B，:8081）· `vl`（Qwen3-VL-8B，:8082）—— **两者显存互斥** |
-| 已装 | `ffmpeg`(librsvg) · `fonts-noto-cjk` · `node 22` · `uv` |
-| 未装 | `chromium` · `bun` · `playwright`（可选，不进产物链） |
+| 运行时 | Node ≥ 22 |
+| 导出 | 带 `librsvg` 的 `ffmpeg`（GIF/MP4） |
+| 可选 | 本地 VLM 端点（渲染目检，见 `vlm.config.example.json`） |
 
-> **2026-12-06 本机重装 Ubuntu 26.04，计算卡由 RTX 4070 SUPER 换成 Intel Arc Pro B60。**
-> **CUDA / NVIDIA 在本机已不存在**；旧路径 `旧系统路径/**`、`旧系统路径/**` 全部作废。
->
-> 环境搭建属于 `env-*` 会话职责，**本项目会话不要顺手改系统配置**。
+> 引擎本体离线运行，不依赖任何模型服务；模型只用于开发期的渲染结果目检。
 
 ## 6. 与其他会话的分工
 

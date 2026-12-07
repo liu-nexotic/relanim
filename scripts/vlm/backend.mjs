@@ -1,7 +1,7 @@
 // VLM 后端解析（T-041 / ADR-0026）—— **没有隐式默认端点**。
 //
 // 为什么：框架只依赖"一个 OpenAI 兼容的视觉端点"，本地 8B / 云端 flash 都只是配置。
-// 静默假设 127.0.0.1:8082 = 换台机器就变成神秘的 ECONNREFUSED。
+// 静默假设某个本机端口 = 换台机器就变成神秘的 ECONNREFUSED。
 //
 // 优先级（后者覆盖前者）：内置默认（无） ← 配置文件 ← 环境变量 ← CLI 参数
 //
@@ -133,7 +133,7 @@ function missingBackendMessage(configPath) {
     "给一个 OpenAI 兼容的视觉端点，任选一种：",
     "",
     "  1) 本地（仅当本机有 `vl` 命令时；需要显式开启管理）",
-    "     VLM_BASE_URL=http://127.0.0.1:8082 VLM_MODEL=qwen3-vl-8b VLM_MANAGE=1 \\",
+    "     VLM_BASE_URL=http://127.0.0.1:<port> VLM_MODEL=qwen3-vl-8b VLM_MANAGE=1 \\",
     "       npm run vlm:check -- demos/bench-01",
     "",
     "  2) 云端（Token Plan / 任意 OpenAI 兼容服务，需 Bearer key）",

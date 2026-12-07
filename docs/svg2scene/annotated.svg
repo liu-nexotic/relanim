@@ -8,7 +8,7 @@
      data-canvas="16:9" data-theme="neon-night" data-title="网络拓扑（标注示例）">
 
   <!-- 纯装饰图形：无 data-ent → 忽略 -->
-  <rect x="40" y="40" width="1520" height="820" fill="none" stroke="#334155" stroke-dasharray="6 6"/>
+  <rect data-decor="true" x="40" y="40" width="1520" height="820" fill="none" stroke="#334155" stroke-dasharray="6 6"/>
 
   <!-- 区域定义（可选；未定义但被引用的区域会按名字做确定性兜底） -->
   <g data-region-def='{"top":{"anchor":"top","coverage":0.18,"capacity":1,"pad":"lg"}}'/>
@@ -31,9 +31,9 @@
   </g>
 
   <!-- 端口 -->
-  <g data-ent="sfp1" data-type="badge" data-text="SFP+ #1 · 10G" data-tone="primary" data-bbox="1280 150 220 56">
-    <rect x="1280" y="150" width="220" height="56"/>
-    <text x="1390" y="186">SFP+ #1 · 10G</text>
+  <g data-ent="sfp1" data-type="badge" data-text="SFP+ #1 · 10G" data-tone="primary" data-bbox="1280 224 220 56">
+    <rect x="1280" y="224" width="220" height="56"/>
+    <text x="1390" y="260">SFP+ #1 · 10G</text>
   </g>
   <g data-ent="sfp2" data-type="badge" data-text="SFP+ #2 · 10G" data-tone="primary" data-bbox="1280 300 220 56">
     <rect x="1280" y="300" width="220" height="56"/>

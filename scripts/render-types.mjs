@@ -84,7 +84,7 @@ const count = (s, re) => (s.match(re) ?? []).length;
   const g = segOf(at(0), id);
   const b = boxes[id];
   const el = tag(g, /<text\b[^>]*>/);
-  check("text", "属性", g.startsWith(`<g class="ent" data-id="t" data-kind="text"`) && el.includes(`font-size="20"`) && el.includes(`font-weight="700"`)
+  check("text", "属性", g.startsWith(`<g class="ent" data-id="t" data-kind="text"`) && el.includes(`font-size="26"`) && el.includes(`font-weight="700"`)
     && el.includes(`text-anchor="middle"`) && el.includes(`fill="#4f8cff"`), el);
   check("text", "居中轴", el.includes(`x="${r2(b.w / 2)}"`) && el.includes(`y="${r2(b.h / 2)}"`), `x=${r2(b.w / 2)} y=${r2(b.h / 2)}（盒 ${b.w}×${b.h}）`);
   check("text", "正文", g.includes(">Hello 世界</text>"), "文本节点");
@@ -234,6 +234,27 @@ const count = (s, re) => (s.match(re) ?? []).length;
   const rectC = tag(segOf(c.at(0), idC), /<rect\b[^>]*>/);
   check("badge", "未声明 radius → 默认直角（rx=0 ry=0）", rectC.includes(`rx="0"`) && rectC.includes(`ry="0"`), rectC);
   check("badge", "radius:full → rx=ry=短边/2", rectA.includes(`rx="${r2(bA.h / 2)}"`) && rectA.includes(`ry="${r2(bA.h / 2)}"`), rectA);
+
+  // [ADR-0034] Route A 表面变体与结构化文字
+  const cardRes = make([{
+    id: "soc", type: "badge",
+    content: { text: "MT7988A", subtitle: "四核 A73", tag: "10G" },
+    style: { variant: "card", radius: "lg", elevation: "sm" },
+  }], [onMid("soc")]);
+  const gCard = segOf(cardRes.at(0), "soc");
+  check("badge", "variant:card → 顶部标题栏 <path> + 副标题 + 角标",
+    gCard.includes("<path ") && gCard.includes(">MT7988A</text>") && gCard.includes(">四核 A73</text>") && gCard.includes(">10G</text>"),
+    "card 标题栏 + subtitle + tag");
+
+  const outRes = make([{
+    id: "io", type: "badge",
+    content: { text: "SFP+", lines: ["万兆光口", "直出"] },
+    style: { variant: "dashed", valign: "top" },
+  }], [onMid("io")]);
+  const gOut = segOf(outRes.at(0), "io");
+  check("badge", "variant:dashed + lines → 虚线描边与多行文本",
+    gOut.includes('stroke-dasharray="8 5"') && gOut.includes(">万兆光口</text>") && gOut.includes(">直出</text>"),
+    "dashed + lines");
 }
 
 /* 10. progress —— 复合：底槽 + 进度条，宽度**由时间轴驱动**（draw 动作） */

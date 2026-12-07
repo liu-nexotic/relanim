@@ -28,7 +28,43 @@ export const DEFAULT_THEME = {
   fontFamily: 'system-ui, "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", sans-serif',
 };
 
-export const THEMES = { "relanim-dark": DEFAULT_THEME };
+/** 把差异主题 JSON 深合并到 DEFAULT_THEME（缺键自动兜底，不炸渲染层）。 */
+export function mergeTheme(override, base = DEFAULT_THEME) {
+  if (!override || typeof override !== "object") return base;
+  return {
+    ...base,
+    ...override,
+    colors: { ...base.colors, ...(override.colors ?? {}) },
+    radius: { ...base.radius, ...(override.radius ?? {}) },
+    weight: { ...base.weight, ...(override.weight ?? {}) },
+    elevation: { ...base.elevation, ...(override.elevation ?? {}) },
+  };
+}
+
+/** [ADR-0034] 浅色工程规格书主题：高对比、白卡片、语义化链路色。 */
+export const DATASHEET_LIGHT = mergeTheme({
+  name: "datasheet-light",
+  scheme: "light",
+  colors: {
+    bg: "#f4f7fb",
+    fg: "#102a43",
+    primary: "#0d5c8c",
+    secondary: "#6d3b9e",
+    accent: "#0b7285",
+    muted: "#5a6b7f",
+    success: "#2e7d32",
+    warning: "#d97706",
+    danger: "#c92a2a",
+    surface: "#ffffff",
+  },
+  radius: { none: 0, sm: 6, md: 12, lg: 16, full: -1 },
+  fontFamily: '"Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", system-ui, sans-serif',
+});
+
+export const THEMES = {
+  "relanim-dark": DEFAULT_THEME,
+  "datasheet-light": DATASHEET_LIGHT,
+};
 
 export function themeByName(name) {
   return THEMES[name] ?? DEFAULT_THEME;

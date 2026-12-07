@@ -19,6 +19,7 @@ export function skeleton(scene, layout, theme) {
   const boxes = layout.boxes ?? {};
   const order = (layout.order ?? Object.keys(boxes)).filter((id) => boxes[id]);
   const byId = new Map((scene?.entities ?? []).map((e) => [e.id, e]));
+  const fontScale = Math.min(layout.canvas.w, layout.canvas.h) / 1080;
 
   const entities = [];
   for (const id of order) {
@@ -27,7 +28,8 @@ export function skeleton(scene, layout, theme) {
     const box = boxes[id];
     const style = e.style ?? {};
     const content = e.content ?? {};
-    const fs = FONT_TOKENS[style.font_size] ?? FONT_TOKENS[DEFAULTS.style.fontSize];
+    const baseFs = FONT_TOKENS[style.font_size] ?? FONT_TOKENS[DEFAULTS.style.fontSize];
+    const fs = Math.round(baseFs * fontScale * 100) / 100;
 
     // 颜色：按实体类型决定"哪一个 token 是主色"
     let fillToken = style.fill ?? null;
@@ -38,6 +40,7 @@ export function skeleton(scene, layout, theme) {
     const textToken = style.color ?? DEFAULTS.style.color;
 
     const radius = style.radius ?? DEFAULTS.style.radius;
+    const radiusVal = radius === "full" ? -1 : (theme.radius?.[radius] ?? RADIUS_PX[radius] ?? 0);
     entities.push({
       id,
       kind: e.type,
@@ -46,7 +49,14 @@ export function skeleton(scene, layout, theme) {
       tags: e.tags ?? [],
       content: {
         text: content.text ?? null,
+        subtitle: content.subtitle ?? null,
+        lines: Array.isArray(content.lines) ? content.lines : null,
+        tag: content.tag ?? null,
         orientation: content.orientation ?? null,
+        thickness: content.thickness ?? null,
+        dashed: content.dashed === true,
+        head: content.head ?? null,
+        label: content.label ?? null,
         arrowStyle: content.style ?? null,
         fit: content.fit ?? null,
         src: content.src ?? null,
@@ -56,13 +66,15 @@ export function skeleton(scene, layout, theme) {
       fill: fillToken,
       stroke: strokeToken,
       text: textToken,
+      variant: style.variant ?? DEFAULTS.style.variant,
+      valign: style.valign ?? DEFAULTS.style.valign,
       font: {
         size: fs,
         weight: theme.weight[style.weight] ?? theme.weight[DEFAULTS.style.weight],
         anchor: style.align === "center" ? "middle" : style.align === "right" ? "end" : "start",
         align: style.align ?? DEFAULTS.style.align,
       },
-      radius: radius === "full" ? -1 : (RADIUS_PX[radius] ?? 0),
+      radius: radiusVal,
       elevation: theme.elevation[style.elevation] ?? theme.elevation[DEFAULTS.style.elevation],
       baseOpacity: typeof style.opacity === "number" ? style.opacity : DEFAULTS.style.opacity,
     });

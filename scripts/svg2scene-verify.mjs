@@ -72,6 +72,44 @@ check("C1 悬空 target 被拒绝", bad1.errors.some((e) => e.includes("target �
 const bad2 = svg2scene('<svg xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="10" height="10"/></svg>');
 check("D1 无实体被拒绝", bad2.errors.some((e) => e.includes("没有找到任何 data-ent")), bad2.errors.join("；") || "未报错");
 
+/* --- F. storyboard 精确摄取（L4-A） --- */
+const sb = svg2scene(svg, { mode: "storyboard", sourcePath: "annotated.svg" });
+check("F1 storyboard 无错误", sb.errors.length === 0, sb.errors.length ? sb.errors.join("；") : "0 errors");
+check(
+  "F2 meta.layout / meta.source",
+  sb.scene.meta?.layout?.mode === "storyboard" && sb.scene.meta?.source?.geometry?.source?.viewBox?.[0] === 1600,
+  JSON.stringify({ mode: sb.scene.meta?.layout?.mode, viewBox: sb.scene.meta?.source?.geometry?.source?.viewBox }),
+);
+const sg = sb.scene.meta?.source?.geometry;
+const bboxCount = Object.values(sg?.entities ?? {}).filter((g) => Array.isArray(g.bbox)).length;
+check("F3 精确 bbox 7 个（title + 6 badge）", bboxCount === 7, `实际 ${bboxCount}`);
+check(
+  "F4 其余实体必须显式 derived",
+  Object.values(sg?.entities ?? {}).every((g) => Array.isArray(g.bbox) || g.derived === true),
+  JSON.stringify(Object.entries(sg?.entities ?? {}).filter(([, g]) => !g.bbox && !g.derived).map(([id]) => id)),
+);
+const pinned = compile(sb.scene);
+check("F5 pinned 布局 status=ok", pinned.status === "ok", `status=${pinned.status}`);
+const t = pinned.boxes.title;
+const expected = [768, 96, 384, 76.8];
+const tOk = t && Math.abs(t.x - expected[0]) <= TOL && Math.abs(t.y - expected[1]) <= TOL
+  && Math.abs(t.w - expected[2]) <= TOL && Math.abs(t.h - expected[3]) <= TOL;
+check("F6 title bbox 按 1600×900 → 1920×1080 映射", tOk, JSON.stringify(t));
+check(
+  "F7 pinned connects 仍派生折线",
+  Array.isArray(pinned.edges?.w1?.points) && pinned.edges.w1.points.length >= 2,
+  JSON.stringify(pinned.edges?.w1?.points),
+);
+const badText = svg2scene(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><text data-ent="t" data-type="text" data-text="x" x="1" y="1">x</text></svg>',
+  { mode: "storyboard" },
+);
+check(
+  "F8 文字缺 data-bbox 必须拒绝（不近似）",
+  badText.errors.some((e) => e.includes("text-bbox-unresolved")),
+  badText.errors.join("；") || "未报错",
+);
+
 /* --- 输出 --- */
 let tmp = null;
 try {

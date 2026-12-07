@@ -13,7 +13,7 @@ import { DEFAULT_THEME } from "./src/theme.mjs";
 export { skeleton } from "./src/skeleton.mjs";
 export { buildHtml } from "./src/html.mjs";
 export { sceneElement, entityElement, toSvgString, mountElement, resolveColor, blend } from "./src/svg.mjs";
-export { DEFAULT_THEME, THEMES, TOKENS, themeByName } from "./src/theme.mjs";
+export { DEFAULT_THEME, DATASHEET_LIGHT, THEMES, TOKENS, themeByName, mergeTheme } from "./src/theme.mjs";
 
 /**
  * 组装渲染所需的一切（纯数据 + 采样器）。

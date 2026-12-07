@@ -79,7 +79,7 @@ skill / export / regression / render-types / schema-defaults / schema-consumed /
 | 版本 | `openvino==2026.5.0` · `openvino-genai==2026.5.0` · `openvino-tokenizers==2026.5.0.0` |
 | 设备 | **`GPU.1` = Arc Pro B60**（`GPU.0` 是 UHD 770 iGPU） |
 | 薄壳 | `C:\ai\vl-server\server.py`（仓库外）· OpenAI 兼容：`/health` `/v1/models` `/v1/chat/completions` |
-| 端口 | `127.0.0.1:8082` |
+| 端口 | `127.0.0.1:<port>` |
 
 ```powershell
 # 查看设备（应看到 GPU.1 = Arc Pro B60）
@@ -89,7 +89,7 @@ C:\ai\venv-openvino\Scripts\python.exe -c "import openvino as ov; c=ov.Core(); [
 C:\ai\vl-server\start-vl.cmd
 C:\ai\vl-server\stop-vl.cmd
 # 健康检查
-curl.exe http://127.0.0.1:8082/health
+curl.exe http://127.0.0.1:<port>/health
 ```
 
 ### 4.2 模型文件获取
@@ -121,7 +121,7 @@ relanim vlm demos/bench-01 --frames 1
 # → VLM OK 1/1 scenes · 9/9 claims
 
 # 方式 B：直接 npm（要求端点已经起来）
-$env:VLM_BASE_URL = "http://127.0.0.1:8082/v1"
+$env:VLM_BASE_URL = "http://127.0.0.1:<port>/v1"
 $env:VLM_MODEL    = "qwen3-vl-8b"
 npm.cmd run vlm:check -- demos/bench-01 --frames 1
 ```

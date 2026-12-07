@@ -53,13 +53,25 @@ export function luminance(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** 表面底色（浅色主题为纯白，深色主题为略提亮的背景色） */
+function surfaceColor(theme) {
+  if (theme.colors?.surface) return theme.colors.surface;
+  const bg = resolveColor("bg", theme);
+  return luminance(bg) > 0.5 ? "#ffffff" : blend(bg, resolveColor("fg", theme), 0.08);
+}
+
 /** 正文色：按底色亮度在 fg/bg 之间二选一（纯函数，不引入任何状态） */
 function onPaint(fill, prefer, theme) {
   const want = resolveColor(prefer, theme);
   const contrast = luminance(want);
   const back = luminance(fill);
   if (Math.abs(contrast - back) >= 0.25) return want;
-  return back > 0.5 ? theme.colors.bg : theme.colors.fg;
+  if (back > 0.5) {
+    const fg = resolveColor("fg", theme);
+    return luminance(fg) < 0.4 ? fg : "#111827";
+  }
+  const bg = resolveColor("bg", theme);
+  return luminance(bg) > 0.6 ? bg : "#ffffff";
 }
 
 /** 主填充色：color 轨（state.tint）优先，否则实体自己的 token */
@@ -76,25 +88,29 @@ export function resolvePaint(ent, state, theme) {
 
 const W = (v) => r2(v);
 
-function dashAttrs(len, p) {
+function dashAttrs(len, p, dashed = false) {
+  if (dashed && p >= 1) return { "stroke-dasharray": "8 5" };
   const L = Math.max(0.01, len);
   return { "stroke-dasharray": W(L), "stroke-dashoffset": W(L * (1 - Math.min(1, Math.max(0, p)))) };
 }
 
+function strokeWidthFor(thickness) {
+  if (thickness === "thin") return 1.5;
+  if (thickness === "thick") return 3.5;
+  return 2;
+}
+
 /**
  * 形状描边属性（`circle` / `polygon` / `badge`）。
- *
- * [ADR-0022] `stroke` 是 `references/entity-catalog.md` 的**通用 style 键**，
- * 这三种类型必须能透传 —— 否则 `fill:"none"` + `stroke:"fg"` 的空心圆/圆环渲染成**完全不可见**。
- * 与 `fill` 可以同时存在（实心带描边）。
- *
- * 口径：**只在场景真的声明了 `stroke` 时才出属性**。未声明（null）或显式 `"none"`
- * 一律不出 —— 既有场景（实测 0 处给这三种类型写 stroke）的产物字节因此保持不变。
- * `line` 是另一条口径：骨架层给它的默认 stroke 是 `"fg"`（线无描边即无意义，见 skeleton.mjs）。
+ * [ADR-0022] 只在场景真的声明了 `stroke` 时才出属性。
  */
-function strokeAttrs(color) {
+function strokeAttrs(color, width = 2, dashed = false) {
   if (!color || color === "none") return {};
-  return { stroke: color, "stroke-width": "2" };
+  return {
+    stroke: color,
+    "stroke-width": W(width),
+    ...(dashed ? { "stroke-dasharray": "8 5" } : {}),
+  };
 }
 
 function revealText(text, p) {
@@ -104,50 +120,130 @@ function revealText(text, p) {
   return chars.slice(0, Math.max(0, Math.round(chars.length * p))).join("");
 }
 
+/** 顶部双圆角矩形路径（card 变体的标题栏用） */
+function topRoundedPath(w, h, r) {
+  const rr = Math.min(r, w / 2, h);
+  if (rr <= 0) return `M 0 0 H ${W(w)} V ${W(h)} H 0 Z`;
+  return `M 0 ${W(rr)} Q 0 0 ${W(rr)} 0 H ${W(w - rr)} Q ${W(w)} 0 ${W(w)} ${W(rr)} V ${W(h)} H 0 Z`;
+}
+
+/** 箭头三角形（指向 (bx,by)，沿 (ax,ay)→(bx,by) 方向） */
+function arrowHeadPoly(ax, ay, bx, by, hl, hw, color) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const d = Math.hypot(dx, dy) || 1;
+  const ux = dx / d;
+  const uy = dy / d;
+  const px = -uy;
+  const py = ux;
+  return el("polygon", {
+    points: `${W(bx)},${W(by)} ${W(bx - ux * hl + px * hw)},${W(by - uy * hl + py * hw)} ${W(bx - ux * hl - px * hw)},${W(by - uy * hl - py * hw)}`,
+    fill: color,
+  });
+}
+
+/** 文本宽度估算（用于连线标签底衬与角标胶囊，纯函数零 DOM） */
+function estTextW(s, fs) {
+  let em = 0;
+  for (const ch of String(s ?? "")) {
+    const cp = ch.codePointAt(0);
+    em += cp === 0x20 ? 0.3 : cp >= 0x2e80 ? 1 : 0.56;
+  }
+  return em * fs;
+}
+
 /**
- * [ADR-0028] connects 折线：局部坐标点列 → polyline（可被 draw 动作沿长度生长）。
- * `head` 为真时在末端画箭头三角（方向取最后一个非零段）。
+ * [ADR-0028 / ADR-0034] connects 折线：局部坐标点列 → polyline（可被 draw 动作沿长度生长）。
+ * 支持 thickness（thin/md/thick）、dashed、head（end/both/none）、label。
  */
-function edgeElement(ent, state, theme, stroke, head) {
+function edgeElement(ent, state, theme, stroke, headMode) {
   const pts = ent.edge.points;
   const lineColor = stroke === "none" ? resolveColor("fg", theme) : stroke;
+  const sw = strokeWidthFor(ent.content.thickness);
+  const dashed = ent.content.dashed === true;
   let len = 0;
+  let bestSeg = 0;
+  let bestLen = -1;
   for (let i = 1; i < pts.length; i++) {
-    len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    len += d;
+    if (d > bestLen) { bestLen = d; bestSeg = i; }
   }
   const children = [
     el("polyline", {
       points: pts.map((p) => `${W(p[0])},${W(p[1])}`).join(" "),
       fill: "none",
       stroke: lineColor,
-      "stroke-width": "2",
+      "stroke-width": W(sw),
       "stroke-linejoin": "round",
       "stroke-linecap": "round",
-      ...dashAttrs(len, state.stroke_progress),
+      ...dashAttrs(len, state.stroke_progress, dashed),
     }),
   ];
-  if (head) {
+  const hl = sw >= 3 ? 13 : 9;
+  const hw = sw >= 3 ? 6.5 : 5;
+  if (headMode === "end" || headMode === "both") {
     let i = pts.length - 1;
     while (i > 0 && Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) < 1e-6) i--;
-    if (i > 0) {
-      const [ax, ay] = pts[i - 1];
-      const [bx, by] = pts[i];
-      const dx = bx - ax;
-      const dy = by - ay;
-      const d = Math.hypot(dx, dy) || 1;
-      const ux = dx / d;
-      const uy = dy / d;
-      const hl = 9;
-      const hw = 5;
-      const px = -uy;
-      const py = ux;
-      children.push(el("polygon", {
-        points: `${W(bx)},${W(by)} ${W(bx - ux * hl + px * hw)},${W(by - uy * hl + py * hw)} ${W(bx - ux * hl - px * hw)},${W(by - uy * hl - py * hw)}`,
-        fill: lineColor,
-      }));
-    }
+    if (i > 0) children.push(arrowHeadPoly(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], hl, hw, lineColor));
+  }
+  if (headMode === "both") {
+    let i = 0;
+    while (i < pts.length - 1 && Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) < 1e-6) i++;
+    if (i < pts.length - 1) children.push(arrowHeadPoly(pts[i + 1][0], pts[i + 1][1], pts[i][0], pts[i][1], hl, hw, lineColor));
+  } else if (headMode === "end" && sw >= 3 && pts.length >= 2) {
+    children.push(el("circle", { cx: W(pts[0][0]), cy: W(pts[0][1]), r: "4.5", fill: lineColor }));
+  }
+  if (ent.content.label && bestSeg > 0 && state.stroke_progress > 0.35) {
+    const a = pts[bestSeg - 1];
+    const b = pts[bestSeg];
+    const mx = (a[0] + b[0]) / 2;
+    const my = (a[1] + b[1]) / 2;
+    const horiz = Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1]);
+    const lfs = Math.min(ent.font.size, 18);
+    const lx = mx;
+    const ly = horiz ? my - lfs * 0.85 : my;
+    const lw = estTextW(ent.content.label, lfs) + 14;
+    const lh = lfs * 1.35;
+    children.push(el("rect", {
+      x: W(lx - lw / 2), y: W(ly - lh / 2), width: W(lw), height: W(lh),
+      rx: W(lh / 2), ry: W(lh / 2),
+      fill: resolveColor("bg", theme), opacity: "0.88",
+    }));
+    children.push(el("text", {
+      x: W(lx), y: W(ly), "dominant-baseline": "central", "text-anchor": "middle",
+      "font-family": theme.fontFamily, "font-size": W(lfs), "font-weight": "600",
+      fill: lineColor,
+    }, { text: ent.content.label }));
   }
   return el("g", {}, { children });
+}
+
+/** badge / text 的辅助多行列表 */
+function extraLinesOf(content) {
+  const out = [];
+  if (content.subtitle) out.push(content.subtitle);
+  if (Array.isArray(content.lines)) for (const l of content.lines) if (l) out.push(l);
+  return out;
+}
+
+/** 右上角速率/状态小标签（badge.content.tag） */
+function cornerTag(tagText, w, bgColor, theme) {
+  const tfs = 14;
+  const tw = Math.max(40, estTextW(tagText, tfs) + 16);
+  const th = 24;
+  const tx = w - tw - 14;
+  const ty = 12;
+  return el("g", {}, {
+    children: [
+      el("rect", { x: W(tx), y: W(ty), width: W(tw), height: W(th), rx: W(th / 2), ry: W(th / 2), fill: bgColor }),
+      el("text", {
+        x: W(tx + tw / 2), y: W(ty + th / 2), "dominant-baseline": "central", "text-anchor": "middle",
+        "font-family": theme.fontFamily, "font-size": W(tfs), "font-weight": "700",
+        fill: onPaint(bgColor, "fg", theme),
+      }, { text: tagText }),
+    ],
+  });
 }
 
 /** 形状几何（在 [0,w]×[0,h] 的局部坐标里） */
@@ -158,31 +254,149 @@ function body(ent, state, theme, fill) {
   const rr = ent.radius < 0 ? Math.min(w, h) / 2 : Math.min(ent.radius, Math.min(w, h) / 2);
   // morph：把 shape 0→1 解释为"圆角 → 胶囊"（ADR-0012 §4）
   const rx = state.shape > 0 ? rr + (Math.min(w, h) / 2 - rr) * state.shape : rr;
+  const variant = ent.variant ?? "solid";
+  const valign = ent.valign ?? "middle";
 
   switch (ent.kind) {
-    case "text":
-      return el("text", {
-        x: ent.font.align === "center" ? W(w / 2) : ent.font.align === "right" ? W(w) : "0",
-        y: W(h / 2),
-        "dominant-baseline": "central",
-        "text-anchor": ent.font.anchor,
-        "font-family": theme.fontFamily,
-        "font-size": W(ent.font.size),
-        "font-weight": String(ent.font.weight),
-        fill,
-      }, { text: revealText(ent.content.text ?? "", state.text_reveal) });
+    case "text": {
+      const tx = ent.font.align === "center" ? W(w / 2) : ent.font.align === "right" ? W(w) : "0";
+      const extras = extraLinesOf(ent.content);
+      if (extras.length === 0) {
+        return el("text", {
+          x: tx,
+          y: W(h / 2),
+          "dominant-baseline": "central",
+          "text-anchor": ent.font.anchor,
+          "font-family": theme.fontFamily,
+          "font-size": W(ent.font.size),
+          "font-weight": String(ent.font.weight),
+          fill,
+        }, { text: revealText(ent.content.text ?? "", state.text_reveal) });
+      }
+      const subFs = Math.max(13, Math.round(ent.font.size * 0.56));
+      const subColor = resolveColor("muted", theme);
+      const mainH = ent.font.size * 1.2;
+      const gap = Math.max(6, subFs * 0.45);
+      const totalH = mainH + extras.length * (subFs * 1.35 + gap * 0.4);
+      const y0 = valign === "top" ? ent.font.size * 0.6 : Math.max(ent.font.size * 0.6, (h - totalH) / 2 + mainH / 2);
+      const kids = [
+        el("text", {
+          x: tx, y: W(y0), "dominant-baseline": "central", "text-anchor": ent.font.anchor,
+          "font-family": theme.fontFamily, "font-size": W(ent.font.size), "font-weight": String(ent.font.weight),
+          fill,
+        }, { text: revealText(ent.content.text ?? "", state.text_reveal) }),
+      ];
+      extras.forEach((line, idx) => {
+        const ly = y0 + mainH * 0.55 + gap + idx * (subFs * 1.45) + subFs * 0.45;
+        kids.push(el("text", {
+          x: tx, y: W(ly), "dominant-baseline": "central", "text-anchor": ent.font.anchor,
+          "font-family": theme.fontFamily, "font-size": W(subFs), "font-weight": "400",
+          fill: subColor,
+        }, { text: state.text_reveal >= 0.5 ? line : "" }));
+      });
+      return el("g", {}, { children: kids });
+    }
 
     case "badge": {
-      return el("g", {}, {
-        children: [
-          el("rect", { x: "0", y: "0", width: W(w), height: W(h), rx: W(rx), ry: W(rx), fill, ...strokeAttrs(stroke) }),
+      const extras = extraLinesOf(ent.content);
+      const isLight = luminance(resolveColor("bg", theme)) > 0.5;
+      const surf = surfaceColor(theme);
+      const accent = fill === "none" ? (stroke !== "none" ? stroke : resolveColor("primary", theme)) : fill;
+
+      // 1) card 变体：白底 + 顶部主题色标题栏 + 描边（工程芯片/模块容器）
+      if (variant === "card") {
+        const headerH = Math.min(h * 0.36, Math.max(ent.font.size * 1.85, 52));
+        const borderColor = stroke !== "none" ? stroke : accent;
+        const kids = [
+          el("rect", {
+            x: "0", y: "0", width: W(w), height: W(h), rx: W(rx), ry: W(rx),
+            fill: surf, stroke: borderColor, "stroke-width": "2.5",
+            ...(fx ? { filter: fx } : {}),
+          }),
+          el("path", { d: topRoundedPath(w, headerH, rx), fill: accent }),
           el("text", {
-            x: W(w / 2), y: W(h / 2), "dominant-baseline": "central", "text-anchor": "middle",
-            "font-family": theme.fontFamily, "font-size": W(ent.font.size), "font-weight": String(ent.font.weight),
-            fill: onPaint(fill, ent.text, theme),
+            x: W(w / 2), y: W(headerH / 2), "dominant-baseline": "central", "text-anchor": "middle",
+            "font-family": theme.fontFamily, "font-size": W(ent.font.size), "font-weight": String(Math.max(ent.font.weight, 700)),
+            fill: onPaint(accent, "fg", theme),
           }, { text: revealText(ent.content.text ?? "", state.text_reveal) }),
-        ],
+        ];
+        if (extras.length > 0) {
+          const subFs = Math.max(14, Math.round(ent.font.size * 0.62));
+          const subColor = resolveColor("muted", theme);
+          extras.forEach((line, idx) => {
+            const ly = headerH + 22 + subFs * 0.5 + idx * (subFs * 1.45);
+            kids.push(el("text", {
+              x: W(w / 2), y: W(ly), "dominant-baseline": "central", "text-anchor": "middle",
+              "font-family": theme.fontFamily, "font-size": W(subFs), "font-weight": "400",
+              fill: subColor,
+            }, { text: state.text_reveal >= 0.5 ? line : "" }));
+          });
+        }
+        if (ent.content.tag) kids.push(cornerTag(ent.content.tag, w, accent, theme));
+        return el("g", {}, { children: kids });
+      }
+
+      // 2) solid / tinted / outline / dashed 变体
+      let boxFill = fill;
+      let boxStrokeAttrs = strokeAttrs(stroke);
+      let textFill = onPaint(fill, ent.text, theme);
+      if (variant === "tinted") {
+        boxFill = blend(surf, accent, isLight ? 0.13 : 0.24);
+        boxStrokeAttrs = strokeAttrs(stroke !== "none" ? stroke : accent, 1.8);
+        textFill = onPaint(boxFill, ent.text, theme);
+      } else if (variant === "outline" || variant === "dashed") {
+        boxFill = ent.fill === "none" ? "none" : surf;
+        boxStrokeAttrs = strokeAttrs(stroke !== "none" ? stroke : accent, 2.2, variant === "dashed");
+        textFill = onPaint(boxFill === "none" ? resolveColor("bg", theme) : boxFill, ent.text, theme);
+      }
+
+      const hasMulti = extras.length > 0 || valign !== "middle" || ent.content.tag || fx;
+      if (!hasMulti && variant === "solid") {
+        return el("g", {}, {
+          children: [
+            el("rect", { x: "0", y: "0", width: W(w), height: W(h), rx: W(rx), ry: W(rx), fill: boxFill, ...boxStrokeAttrs }),
+            el("text", {
+              x: W(w / 2), y: W(h / 2), "dominant-baseline": "central", "text-anchor": "middle",
+              "font-family": theme.fontFamily, "font-size": W(ent.font.size), "font-weight": String(ent.font.weight),
+              fill: textFill,
+            }, { text: revealText(ent.content.text ?? "", state.text_reveal) }),
+          ],
+        });
+      }
+
+      const padX = 20;
+      const textAnchor = ent.font.align === "left" && extras.length > 0 ? "start" : ent.font.align === "right" ? "end" : "middle";
+      const textX = textAnchor === "start" ? padX : textAnchor === "end" ? w - padX : w / 2;
+      const subFs = Math.max(14, Math.round(ent.font.size * 0.72));
+      const subColor = variant === "solid" ? textFill : resolveColor("muted", theme);
+      const lineStep = subFs * 1.42;
+      const blockH = ent.font.size * 1.2 + (extras.length > 0 ? 8 + extras.length * lineStep : 0);
+      let y0;
+      if (valign === "top") y0 = Math.max(22, ent.font.size * 0.95);
+      else if (valign === "bottom") y0 = h - blockH + ent.font.size * 0.55 - 12;
+      else y0 = (h - blockH) / 2 + ent.font.size * 0.6;
+
+      const kids = [
+        el("rect", {
+          x: "0", y: "0", width: W(w), height: W(h), rx: W(rx), ry: W(rx),
+          fill: boxFill, ...boxStrokeAttrs, ...(fx ? { filter: fx } : {}),
+        }),
+        el("text", {
+          x: W(textX), y: W(y0), "dominant-baseline": "central", "text-anchor": textAnchor,
+          "font-family": theme.fontFamily, "font-size": W(ent.font.size), "font-weight": String(ent.font.weight),
+          fill: textFill,
+        }, { text: revealText(ent.content.text ?? "", state.text_reveal) }),
+      ];
+      extras.forEach((line, idx) => {
+        const ly = y0 + ent.font.size * 0.65 + 8 + idx * lineStep + subFs * 0.45;
+        kids.push(el("text", {
+          x: W(textX), y: W(ly), "dominant-baseline": "central", "text-anchor": textAnchor,
+          "font-family": theme.fontFamily, "font-size": W(subFs), "font-weight": "400",
+          fill: subColor, opacity: variant === "solid" ? "0.85" : "1",
+        }, { text: state.text_reveal >= 0.5 ? line : "" }));
       });
+      if (ent.content.tag) kids.push(cornerTag(ent.content.tag, w, accent, theme));
+      return el("g", {}, { children: kids });
     }
 
     case "circle":
@@ -193,39 +407,40 @@ function body(ent, state, theme, fill) {
 
     case "line": {
       if (ent.edge && Array.isArray(ent.edge.points) && ent.edge.points.length >= 2) {
-        return edgeElement(ent, state, theme, stroke, false);
+        return edgeElement(ent, state, theme, stroke, "none");
       }
-      // 方向决定几何：竖直 = 沿 y 走满 h（布局给 lines 的盒是 2×240 / 240×2，
-      // 见 packages/layout/src/units.mjs）。水平分支保持原样（既有产物字节不变）。
       const vertical = ent.content.orientation === "vertical";
       const len = vertical ? h : w;
+      const sw = strokeWidthFor(ent.content.thickness);
       return el("line", {
         x1: "0",
         y1: vertical ? "0" : W(h / 2),
         x2: vertical ? "0" : W(w),
         y2: vertical ? W(h) : W(h / 2),
         stroke: stroke === "none" ? resolveColor("fg", theme) : stroke,
-        "stroke-width": "2", "stroke-linecap": "round",
-        ...dashAttrs(len, state.stroke_progress),
+        "stroke-width": W(sw), "stroke-linecap": "round",
+        ...dashAttrs(len, state.stroke_progress, ent.content.dashed === true),
       });
     }
 
     case "arrow": {
       if (ent.edge && Array.isArray(ent.edge.points) && ent.edge.points.length >= 2) {
-        return edgeElement(ent, state, theme, stroke, (ent.content.head ?? "end") !== "none");
+        return edgeElement(ent, state, theme, stroke, ent.content.head ?? "end");
       }
+      const sw = strokeWidthFor(ent.content.thickness);
       const len = w - 12;
+      const lineColor = stroke === "none" ? resolveColor("fg", theme) : stroke;
       return el("g", {}, {
         children: [
           el("line", {
             x1: "0", y1: W(h / 2), x2: W(w - 12), y2: W(h / 2),
-            stroke: stroke === "none" ? resolveColor("fg", theme) : stroke,
-            "stroke-width": "2", "stroke-linecap": "round",
-            ...dashAttrs(len, state.stroke_progress),
+            stroke: lineColor,
+            "stroke-width": W(sw), "stroke-linecap": "round",
+            ...dashAttrs(len, state.stroke_progress, ent.content.dashed === true),
           }),
           el("polygon", {
             points: `${W(w - 12)},${W(h / 2 - 6)} ${W(w)},${W(h / 2)} ${W(w - 12)},${W(h / 2 + 6)}`,
-            fill: stroke === "none" ? resolveColor("fg", theme) : stroke,
+            fill: lineColor,
           }),
         ],
       });
@@ -258,7 +473,6 @@ function body(ent, state, theme, fill) {
 
     case "image": {
       // [ADR-0025 §2.3] 单文件 HTML 不能外链（ADR-0008）→ 只渲染内联 data: URI。
-      // 非 data: 的 src 走占位图标；布局层会同时写一条清晰诊断，不静默失败。
       const src = ent.content.src;
       if (typeof src === "string" && src.startsWith("data:image/")) {
         const fit = ent.content.fit ?? "cover";
@@ -279,8 +493,21 @@ function body(ent, state, theme, fill) {
       });
     }
 
-    default:
-      return el("rect", { x: "0", y: "0", width: W(w), height: W(h), rx: W(rx), ry: W(rx), fill, ...(fx ? { filter: fx } : {}) });
+    default: {
+      const isLight = luminance(resolveColor("bg", theme)) > 0.5;
+      const surf = surfaceColor(theme);
+      const accent = fill === "none" ? (stroke !== "none" ? stroke : resolveColor("muted", theme)) : fill;
+      let boxFill = fill;
+      let boxStroke = strokeAttrs(stroke);
+      if (variant === "tinted") {
+        boxFill = blend(surf, accent, isLight ? 0.13 : 0.24);
+        boxStroke = strokeAttrs(stroke !== "none" ? stroke : accent, 1.8);
+      } else if (variant === "outline" || variant === "dashed" || variant === "card") {
+        boxFill = ent.fill === "none" ? "none" : surf;
+        boxStroke = strokeAttrs(stroke !== "none" ? stroke : accent, 2.2, variant === "dashed");
+      }
+      return el("rect", { x: "0", y: "0", width: W(w), height: W(h), rx: W(rx), ry: W(rx), fill: boxFill, ...boxStroke, ...(fx ? { filter: fx } : {}) });
+    }
   }
 }
 
@@ -321,12 +548,15 @@ export function entityElement(ent, state, theme) {
 /* 整帧                                                               */
 /* ------------------------------------------------------------------ */
 
-function defs() {
+function defs(theme) {
+  const light = luminance(resolveColor("bg", theme)) > 0.5;
+  const fc = light ? "#1a3a55" : "#000";
+  const ops = light ? [0.14, 0.2, 0.28] : [0.35, 0.45, 0.55];
   const shadow = (id, dy, dev, op) => el("filter", { id, x: "-30%", y: "-30%", width: "160%", height: "160%" }, {
-    children: [el("feDropShadow", { dx: "0", dy: String(dy), stdDeviation: String(dev), "flood-color": "#000", "flood-opacity": String(op) })],
+    children: [el("feDropShadow", { dx: "0", dy: String(dy), stdDeviation: String(dev), "flood-color": fc, "flood-opacity": String(op) })],
   });
   return el("defs", {}, {
-    children: [shadow("elev-1", 2, 3, 0.35), shadow("elev-2", 4, 6, 0.45), shadow("elev-3", 8, 12, 0.55)],
+    children: [shadow("elev-1", 2, 3, ops[0]), shadow("elev-2", 4, 6, ops[1]), shadow("elev-3", 8, 12, ops[2])],
   });
 }
 
@@ -334,7 +564,7 @@ function defs() {
 export function sceneElement(skel, theme, frame) {
   const { w, h } = skel.canvas;
   const children = [
-    defs(),
+    defs(theme),
     el("rect", { id: "bg", x: "0", y: "0", width: W(w), height: W(h), fill: resolveColor(skel.background, theme) }),
     el("g", { id: "stage" }, {
       children: frame.order

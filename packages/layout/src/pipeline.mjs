@@ -104,6 +104,143 @@ const polylineLength = (pts) => {
 
 /* ------------------------------------------------------------------ */
 
+/* --- [ADR-0030] storyboard pinned layout：源 bbox 是事实，不做求解/分离/钳制 --- */
+function compileStoryboard(scene, { canvas, safe, entities, byId, order, relations, notes }) {
+  const geom = scene?.meta?.source?.geometry;
+  if (!geom || !geom.entities) {
+    return {
+      version: "0.1",
+      engine: "relanim-layout/0.1",
+      status: "unsat",
+      canvas,
+      safe_area: safe,
+      boxes: {},
+      edges: {},
+      order,
+      regions: {},
+      diagnostics: {
+        conflict: null,
+        solver_error: { entry: null, message: "storyboard 模式缺少 meta.source.geometry" },
+        crowding: [],
+        checks: [],
+        unsupported: ["storyboard: 缺少 meta.source.geometry"],
+        separated: [],
+        clamped: [],
+        stats: { entities: entities.length, relations: relations.length, entries: 0, required: 0, solves: 0 },
+      },
+    };
+  }
+
+  const vb = Array.isArray(geom.source?.viewBox) && geom.source.viewBox.length === 2
+    ? geom.source.viewBox
+    : [canvas.w, canvas.h];
+  const sx = canvas.w / vb[0];
+  const sy = canvas.h / vb[1];
+  const outNotes = notes.slice();
+  const boxes = {};
+  for (const id of order) {
+    const g = geom.entities[id];
+    if (!g?.bbox || g.bbox.length !== 4) continue;
+    const [x, y, w, h] = g.bbox;
+    boxes[id] = { x: round3(x * sx), y: round3(y * sy), w: round3(w * sx), h: round3(h * sy) };
+  }
+
+  const connectSubjects = new Set(relations.filter((r) => r.primitive === "connects" && r.subject).map((r) => r.subject));
+  const EDGE_SIDES = new Set(["left", "right", "top", "bottom"]);
+  const parseEndpoint = (v) => {
+    if (typeof v !== "string") return null;
+    const m = /^([a-z][a-z0-9_-]*)(?::(left|right|top|bottom))?$/.exec(v);
+    if (!m || !boxes[m[1]]) return null;
+    const side = m[2] ?? null;
+    if (side !== null && !EDGE_SIDES.has(side)) return null;
+    return { id: m[1], side };
+  };
+  const edges = {};
+  for (const rel of relations) {
+    if (rel.primitive !== "connects") continue;
+    const subj = rel.subject;
+    if (!subj) { outNotes.push(`connects:${rel.id}: 缺少 subject`); continue; }
+
+    const sourceWire = geom.entities[subj]?.wire;
+    let pts;
+    if (Array.isArray(sourceWire) && sourceWire.length >= 2) {
+      pts = sourceWire.map(([x, y]) => [x * sx, y * sy]);
+    } else {
+      const f = parseEndpoint(rel.params?.from);
+      const t = parseEndpoint(rel.params?.to);
+      if (!f || !t) { outNotes.push(`connects:${rel.id}: from/to 无效`); continue; }
+      if (f.id === t.id) { outNotes.push(`connects:${rel.id}: from/to 指向同一实体`); continue; }
+      const A = boxes[f.id];
+      const B = boxes[t.id];
+      const fSide = f.side ?? autoSide(A, B, "from");
+      const tSide = t.side ?? autoSide(A, B, "to");
+      const p0 = pointOnSide(A, fSide);
+      const p1 = pointOnSide(B, tSide);
+      const via = rel.params?.via ?? DEFAULTS.relation.via;
+      const raw = via === "straight" ? [p0, p1] : elbowPoints(p0, fSide, p1, tSide);
+      pts = [];
+      for (const p of raw) {
+        const q = pts[pts.length - 1];
+        if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6) pts.push(p);
+      }
+    }
+    if (!Array.isArray(pts) || pts.length < 2) { outNotes.push(`connects:${rel.id}: 连线长度为零`); continue; }
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    const bx = Math.min(...xs);
+    const by = Math.min(...ys);
+    const bw = Math.max(1, Math.max(...xs) - bx);
+    const bh = Math.max(1, Math.max(...ys) - by);
+    boxes[subj] = { x: round3(bx), y: round3(by), w: round3(bw), h: round3(bh) };
+    edges[subj] = {
+      from: rel.params?.from ?? "",
+      to: rel.params?.to ?? "",
+      via: rel.params?.via ?? DEFAULTS.relation.via,
+      length: round3(polylineLength(pts)),
+      points: pts.map(([px, py]) => [round3(px - bx), round3(py - by)]),
+    };
+  }
+
+  const regionsOut = {};
+  for (const [name, def] of Object.entries(scene?.regions ?? {})) {
+    const box = regionBox(def, canvas);
+    const pad = length(def.pad, SIZE_TOKENS[DEFAULTS.region.pad]);
+    regionsOut[name] = { box, inner: inset(box, pad), slots: 0, assigned: 0 };
+  }
+
+  const missing = order.filter((id) => !boxes[id] && !connectSubjects.has(id));
+  for (const id of missing) outNotes.push(`storyboard:${id}: 缺少源 bbox`);
+  const status = missing.length ? "unsat" : "ok";
+
+  return {
+    version: "0.1",
+    engine: "relanim-layout/0.1",
+    status,
+    canvas,
+    safe_area: safe,
+    boxes,
+    edges,
+    order,
+    regions: regionsOut,
+    diagnostics: {
+      conflict: null,
+      solver_error: null,
+      crowding: [],
+      checks: [],
+      unsupported: outNotes,
+      separated: [],
+      clamped: [],
+      stats: {
+        entities: entities.length,
+        relations: relations.length,
+        entries: 0,
+        required: relations.filter((r) => r.strength === "required").length,
+        solves: 0,
+      },
+    },
+  };
+}
+
 export function compile(scene, options = {}) {
   const canvas = canvasSize(scene?.canvas?.aspect ?? "16:9");
   const safePad = length(scene?.canvas?.safe_area, SIZE_TOKENS[DEFAULTS.canvas.safeArea]);
@@ -130,6 +267,10 @@ export function compile(scene, options = {}) {
     ...r,
     id: r.id ?? `r#${i}`,
   }));
+
+  if (scene?.meta?.layout?.mode === "storyboard") {
+    return compileStoryboard(scene, { canvas, safe, entities, byId, order, relations, notes });
+  }
 
   const childrenOf = (e) => (Array.isArray(e?.content?.children) ? e.content.children : []);
   const expand = (id) => {
@@ -214,8 +355,19 @@ export function compile(scene, options = {}) {
     if (!a || !b) continue;
     const dim = rel.params?.dimension ?? DEFAULTS.relation.dimension;
     const scale = typeof rel.params?.scale === "number" ? rel.params.scale : DEFAULTS.relation.scale;
-    if (dim === "width" || dim === "both") a.w = b.w * scale;
-    if (dim === "height" || dim === "both") a.h = b.h * scale;
+    // [ADR-0035] image 声明了 content.ratio 时，sized_like 单轴缩放保持比例
+    // （否则宽度变了高度仍 180，bbox 比例失真、contain 留白重新出现）。
+    const aEnt = byId.get(rel.subject);
+    const ratio = aEnt?.type === "image" && typeof aEnt?.content?.ratio === "number"
+      ? aEnt.content.ratio : null;
+    if (dim === "width" || dim === "both") {
+      a.w = b.w * scale;
+      if (ratio !== null) a.h = a.w / ratio; // 宽度驱动，高度随比例
+    }
+    if (dim === "height" || dim === "both") {
+      a.h = b.h * scale;
+      if (ratio !== null && dim === "height") a.w = a.h * ratio; // 高度驱动，宽度随比例
+    }
     if (dim === "area") { const k = Math.sqrt(Math.max(0, scale)); a.w = b.w * k; a.h = b.h * k; }
   }
   // 4b. 拥挤缩放因子

@@ -41,6 +41,8 @@
 | `font_size` | `xs` `sm` `md` `lg` `xl` `2xl` `3xl` `4xl` | `md` |
 | `weight` | `light` `regular` `medium` `bold` | `regular` |
 | `align` | `left` `center` `right` | `left` |
+| `valign` | `top` `middle` `bottom` | `middle` |
+| `variant` | `solid` `tinted` `outline` `dashed` `card` | `solid` |
 | `color` | `primary` `secondary` `accent` `muted` `success` `warning` `danger` `bg` `fg` | `fg` |
 | `fill` | 同上（形状用） | **按实体类型**：`badge`/`rect`/`polygon`/`icon`/`image`/`chart` → `muted`；`circle` → `primary`；`text`/`line` → 无 |
 | `stroke` | 同上（形状描边） | **按实体类型**：`line`/`arrow` → `fg`；其余 → 无（**只在你显式声明时**才出属性） |
@@ -63,7 +65,7 @@
 | `polygon` | 原子 | `sides` `rotation?` | 三角/菱形/星形装饰 |
 | `line` | 原子 | `orientation?` `thickness?` `dashed?` | 分隔线、连线、下划线 |
 | `arrow` | 原子 | `head?` `style?` | 关系指示、流程箭头 |
-| `image` | 原子 | `src`（**只收 `data:image/…;base64,…`**）`fit?` `alt?` | 内联位图（单文件 HTML 不能外链） |
+| `image` | 原子 | `src`（**只收 `data:image/…;base64,…`**）`fit?` `ratio?`（内容宽高比，照片必填，ADR-0035）`alt?` | 内联位图（单文件 HTML 不能外链） |
 | `icon` | 原子 | `name` `set?` | 矢量图标（按名引用） |
 | `badge` | 复合 | `text` `tone?` | 徽标、标签、角标（**默认直角**，`radius:"full"` 才是胶囊） |
 | `progress` | 复合 | `value` `show_label?` | 进度条、计量条 |
@@ -124,12 +126,15 @@
 
 ### `image`
 ```json
-{ "id": "hero", "type": "image", "content": { "src": "data:image/png;base64,iVBORw0KGgo…", "fit": "cover", "alt": "封面" } }
+{ "id": "hero", "type": "image", "content": { "src": "data:image/png;base64,iVBORw0KGgo…", "fit": "cover", "ratio": 1.5, "alt": "封面" } }
 ```
 - `src`：**只接受内联 `data:image/<type>;base64,<payload>`**（单文件 HTML 不能外链，ADR-0008 / ADR-0025）。
   文件路径与 http(s) URL 会被 schema 判错；程序化绕过 schema 时按占位图渲染并写诊断。
 - `fit`：`cover`（缺省，`preserveAspectRatio="xMidYMid slice"`）| `contain`（`meet`）| `fill`（`none`）。
-  它**同时**决定固有盒尺寸（`contain` → 240×180，其余 320×180）。
+- `ratio`：**内容真实宽高比**（0 < ratio ≤ 5，ADR-0035）。声明后固有盒按 `h=180、w=180×ratio`
+  求解；`sized_like` 缩放时保比（按 width 缩则 h=w/ratio，按 height 缩则 w=h×ratio）。
+  **照片类素材必填**——横幅/竖图不声明 `ratio` 会被压成 240×180 默认盒。
+  未声明时维持旧行为（`contain` → 240×180，其余 320×180）。
 - `alt`：非空时输出 `role="img"` + `aria-label`。
 
 ### `icon`

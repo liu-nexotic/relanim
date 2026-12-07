@@ -56,7 +56,7 @@ npm run local:report                                                  # 对真�
 
 ## 3. 实测报告（2026-10-17，ranim-07）
 
-环境：`llama-server` + `WEBGEN-4B-Preview-Q4_K_M`（4.02B），`http://127.0.0.1:8081/v1`，
+环境：`llama-server` + `WEBGEN-4B-Preview-Q4_K_M`（4.02B），`http://127.0.0.1:<port>/v1`，
 显存 3833/12282 MiB，端点探测 `17 ms`。
 
 `npm run local:report -- --repeat 2`（每个场景连续两次）：

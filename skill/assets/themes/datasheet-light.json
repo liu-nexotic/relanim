@@ -1,0 +1,19 @@
+{
+  "name": "datasheet-light",
+  "scheme": "light",
+  "colors": {
+    "bg": "#f4f7fb",
+    "fg": "#102a43",
+    "primary": "#0d5c8c",
+    "secondary": "#6d3b9e",
+    "accent": "#0b7285",
+    "muted": "#5a6b7f",
+    "success": "#2e7d32",
+    "warning": "#d97706",
+    "danger": "#c92a2a",
+    "surface": "#ffffff"
+  },
+  "radius": { "none": 0, "sm": 6, "md": 12, "lg": 16, "full": -1 },
+  "elevation": { "none": 0, "sm": 1, "md": 2, "lg": 3 },
+  "fontFamily": "\"Microsoft YaHei\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Segoe UI\", system-ui, sans-serif"
+}

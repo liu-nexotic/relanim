@@ -2,6 +2,7 @@
 
 export { compile } from "./src/pipeline.mjs";
 export { classify, matrixFromBoxes, expectedMatrix, acceptedCodes, LEGEND } from "./src/matrix.mjs";
+export { fidelity, frameFidelity, fidelitySummary, sourceBoxes } from "./src/fidelity.mjs";
 export { STRENGTH, DSL_STRENGTHS, strengthOf } from "./src/strength.mjs";
 export { entitySize, canvasSize, SIZE_TOKENS, FONT_TOKENS } from "./src/units.mjs";
 

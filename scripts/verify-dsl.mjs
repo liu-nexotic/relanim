@@ -8,7 +8,7 @@
 // 覆盖：
 //   1. JSON 合法
 //   2. 内置最小 JSON Schema（draft 2020-12 子集）校验 scene/timeline
-//   3. 本项目硬约束：实体 ≤12、原语 ≤10、动作 ≤12（含 catalog ↔ schema 同步）
+//   3. 本项目硬约束：实体 ≤24（ADR-0033）、原语 ≤10、动作 ≤12（含 catalog ↔ schema 同步）
 //   4. 零绝对坐标：禁用键扫描（x/y/width/height/px …）
 //   5. 语义：id 唯一、引用不悬空、区域存在、时间轴不越界、关键帧 t 单调
 //
@@ -349,8 +349,8 @@ for (const bench of BENCHES) {
   /* 语义检查（只有在 JSON 解析成功时做） */
   if (scene && timeline) {
     const entities = Array.isArray(scene.entities) ? scene.entities : [];
-    if (entities.length > 12)
-      fail(sceneFile, "/entities", `实体数 ${entities.length} > 12`);
+    if (entities.length > 24)
+      fail(sceneFile, "/entities", `实体数 ${entities.length} > 24`);
 
     const ids = new Set();
     for (let i = 0; i < entities.length; i++) {

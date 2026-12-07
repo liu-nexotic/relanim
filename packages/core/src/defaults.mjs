@@ -36,9 +36,11 @@ export const DEFAULTS = {
     via: "elbow", // connects.via；elbow = 折线走线，straight = 直线
   },
   style: {
-    fontSize: "md", // 16px
+    fontSize: "md", // 22px（1080p 基准，ADR-0034）
     weight: "regular", // 400
     align: "left",
+    valign: "middle",
+    variant: "solid",
     color: "fg",
     radius: "none", // 0px；full 才是胶囊
     elevation: "none",
@@ -125,6 +127,8 @@ export const DEFAULT_BINDINGS = {
   "style.fontSize": [["scene", "/$defs/style/properties/font_size"]],
   "style.weight": [["scene", "/$defs/style/properties/weight"]],
   "style.align": [["scene", "/$defs/style/properties/align"]],
+  "style.valign": [["scene", "/$defs/style/properties/valign"]],
+  "style.variant": [["scene", "/$defs/style/properties/variant"]],
   "style.color": [["scene", "/$defs/style/properties/color"]],
   "style.radius": [["scene", "/$defs/style/properties/radius"]],
   "style.elevation": [["scene", "/$defs/style/properties/elevation"]],

@@ -19,7 +19,7 @@ import { dirname, resolve, join, basename } from "node:path";
 import { compile as layoutCompile, summary as layoutSummary } from "../../layout/index.mjs";
 import { compileTimeline, createSampler, audit } from "../../timeline/index.mjs";
 import { prepare, build, renderFrameSVG } from "../../render/index.mjs";
-import { themeByName } from "../../render/src/theme.mjs";
+import { THEMES, DEFAULT_THEME, mergeTheme } from "../../render/src/theme.mjs";
 import { verify } from "../../feedback/index.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -69,7 +69,14 @@ if (!program) {
 const sample = createSampler(program);
 
 /* 3. 渲染层 */
-const theme = themeByName(flag("--theme", "relanim-dark"));
+function loadTheme(name) {
+  if (!name) return DEFAULT_THEME;
+  if (THEMES[name]) return THEMES[name];
+  const f = join(ROOT, "skill/assets/themes", `${name}.json`);
+  if (existsSync(f)) return mergeTheme(JSON.parse(readFileSync(f, "utf8")));
+  return DEFAULT_THEME;
+}
+const theme = loadTheme(flag("--theme", scene.meta?.theme ?? "relanim-dark"));
 const prepared = prepare({ scene, layout, program, sample, theme });
 const title = scene.meta?.title ?? basename(resolve(target));
 

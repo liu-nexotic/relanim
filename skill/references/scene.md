@@ -16,7 +16,7 @@
 ```
 
 必填：`version`（只能是 `"0.1"`）、`canvas`、`entities`。其余可省。
-`entities` ≤ 12，`relations` ≤ 64。**省略可选字段是省 token 的正途**，CLI 会补默认值。
+`entities` ≤ 24（ADR-0033），`relations` ≤ 64。**省略可选字段是省 token 的正途**，CLI 会补默认值。
 
 ## canvas
 
@@ -65,15 +65,15 @@
 
 | `type` | `content` 键 | 典型用途 |
 |:---|:---|:---|
-| `text` | `text`(必填) `format?`(`plain`/`markdown`) | 标题、正文、说明 |
+| `text` | `text`(必填) `subtitle?` `lines?` `format?`(`plain`/`markdown`) | 标题、正文、说明 |
 | `rect` | `rounding?`(`none` `sm` `md` `lg` `full`) | 卡片、面板、背景块 |
 | `circle` | `ratio?`（宽高比，比例非像素） | 圆、数据点 |
 | `polygon` | `sides`(≥3) `rotation?`(0–360) | 三角、菱形、装饰 |
 | `line` | `orientation?`(`horizontal`/`vertical`) `thickness?`(`thin`/`md`/`thick`) `dashed?` | 分隔线 |
-| `arrow` | `head?`(`end`/`both`/`none`) `style?`(`straight`/`curved`/`elbow`) | 流程箭头 |
-| `image` | `src`(必填，**只收 `data:image/…;base64,…`**) `fit?`(`cover`/`contain`/`fill`) `alt?` | 内联位图（单文件 HTML 不能外链，ADR-0025） |
+| `arrow` | `head?`(`end`/`both`/`none`) `style?`(`straight`/`curved`/`elbow`) `thickness?`(`thin`/`md`/`thick`) `dashed?` `label?` | 流程箭头 |
+| `image` | `src`(必填，**只收 `data:image/…;base64,…`**) `fit?`(`cover`/`contain`/`fill`) `ratio?`(内容真实宽高比 0<r≤5，**照片必填**，ADR-0035) `alt?` | 内联位图（单文件 HTML 不能外链，ADR-0025） |
 | `icon` | `name` `set?`(`outline`/`fill`/`solid`) | 矢量图标 |
-| `badge` | `text` `tone?`(颜色 token，缺省 `muted`) | 标签、角标、徽标（= rect+text，省节点）。**默认直角**，`radius:"full"` 才是胶囊 |
+| `badge` | `text` `subtitle?` `lines?` `tag?` `tone?`(颜色 token，缺省 `muted`) | 标签、卡片、模块盒（= rect+text，省节点）。**默认直角**，`radius:"full"` 才是胶囊 |
 | `progress` | `value`(0–1) `show_label?` | 进度条 |
 | `chart` | `kind`(`bar`/`line`/`pie`) `data`(数) `labels?` | 迷你图 |
 | `group` | `children`(id 数组) | 逻辑分组，**不是一个坐标系** |
@@ -84,9 +84,11 @@
 
 | 键 | 取值 | 缺省 |
 |:---|:---|:---|
-| `font_size` | `xs` `sm` `md` `lg` `xl` `2xl` `3xl` `4xl` | `md`（16px） |
+| `font_size` | `xs` `sm` `md` `lg` `xl` `2xl` `3xl` `4xl` | `md`（22px，1080p 基准） |
 | `weight` | `light` `regular` `medium` `bold` | `regular` |
 | `align` | `left` `center` `right` | `left` |
+| `valign` | `top` `middle` `bottom` | `middle` |
+| `variant` | `solid` `tinted` `outline` `dashed` `card` | `solid` |
 | `color` | `primary` `secondary` `accent` `muted` `success` `warning` `danger` `bg` `fg` `none` | `fg` |
 | `fill` | 同上 | **按实体类型**：`badge`/`rect`/`polygon`/`icon`/`image`/`chart` → `muted`；`circle` → `primary`；`text`/`line` → 无 |
 | `stroke` | 同上 | **按实体类型**：`line`/`arrow` → `fg`；其余 → 无（只在你显式声明时出属性） |
