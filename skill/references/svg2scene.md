@@ -2,12 +2,13 @@
 
 **一句话**：在 SVG 元素上写 `data-ent` / `data-rel`，一条命令变成可 verify / compile 的场景。
 
-两种模式（`--mode`）：
+三种模式（`--mode`）：
 
 | 模式 | 几何 | 布局 | 用途 |
 |:---|:---|:---|:---|
 | `declarative`（缺省） | 忽略坐标 | 关系代数求解（`relational`） | 概念图 → 动画，排版交给求解器 |
 | `storyboard` | **精确摄取**源 bbox | **pinned**：源几何是事实，不重排 | 逐帧分镜 → 动画，几何必须与手绘一致（L4-A） |
+| `keyframe` | 摄取 + **量出回填**（measured） | **pinned**（同 storyboard） | 关键帧起草 → 定稿 → 动画（ADR-0036，长动画推荐路径） |
 
 ```bash
 node packages/cli/bin/svg2scene.mjs concept.svg --out scenes/concept
@@ -19,6 +20,9 @@ relanim svg2scene board.svg --out scenes/board --mode storyboard
 relanim fidelity scenes/board          # align/order/centerDelta（几何级，非像素）
 relanim fidelity scenes/board --final  # 最终帧口径：动画结束必须呈现完整分镜
 relanim svg2scene board.svg --out scenes/board --mode storyboard --check   # 源漂移检查
+
+# keyframe：关键帧起草（长动画推荐路径，见下文专节）
+relanim svg2scene kf.svg --out scenes/kf --mode keyframe
 ```
 
 ## 注解表
@@ -92,9 +96,43 @@ relanim svg2scene board.svg --out scenes/board --mode storyboard --check   # 源
 时间轴若把实体移走（move）/隐藏（exit）/连线没画完（draw to<1），逐条点名。
 分镜契约：动画结束必须呈现完整分镜。起步时间轴（enter/draw 终态中性）天然通过。
 
+## keyframe 模式（关键帧起草，ADR-0036）
+
+**定位**：storyboard 的"定时态"——摄取规则与 storyboard 完全相同（viewBox/transform/形状
+bbox/connects wire/unannotated 全套），差异在**输出姿态**。适合长动画：Agent 先出一张
+关键单帧 SVG 表达构图意图 → 摄取定稿 → 引擎机械派生 scene + **带丰富默认动效**的起步
+时间轴 → Agent 只调度时机（配音对齐/叙事顺序），不补动效料。
+
+与 storyboard 的三点差异：
+
+1. **量出回填（measured）**：文字/badge/image 缺 `data-bbox` 时**不报错**——引擎按实体
+   固有尺寸量出近似 bbox 回填，`bboxSource:"measured"` + `measured:true`。位置线索：
+   子形状顶边 > 子文字锚点（middle 锚点按中心换算，基线按 0.8h 折算）> viewBox 原点。
+   这是对 storyboard"文字不做近似"契约的**模式内豁免**：几何是起草不是长期契约，
+   fidelity 报告在行尾点名 `measured:N` 提示近似值数量，定稿后可回填精确 `data-bbox`。
+2. **meta.layout**：`{"mode":"keyframe","seed":"keyframe",fidelity:{…}}`——`seed:"keyframe"`
+   标记几何来自关键帧起草。
+3. **起步时间轴**：带丰富默认动效（分层入场 + stagger + 强调点），形态见
+   `references/templates.md` 的"keyframe 起步轨"。
+
+强调目标：实体元素标 `data-focus="true"`（**至多 1 个**；多个取声明序第一个）→ 起步轨
+在该实体上追加 `emphasize pulse`（全体入场后 +0.5s）。未声明则无 emphasize。
+
+成功行会多一段量出计数：`svg2scene OK 7e 8r · bbox 7e · measured 5e · keyframe → <dir>`。
+
+```bash
+relanim svg2scene kf.svg --out scenes/kf --mode keyframe
+relanim fidelity scenes/kf --final     # 定稿期契约：结束态=构图（同 storyboard 口径）
+# 构图不理想 → 改 SVG（或回填 data-bbox）重跑；定稿后照常 compile/export
+```
+
+**何时用哪个**：单帧概念图 → `declarative`；逐帧分镜且几何是硬契约 → `storyboard`；
+长动画先定构图、动效交给引擎起步轨 → `keyframe`。
+
 ## 注意
 
 - **declarative：图上画在哪不算数**——导入后布局由求解器重排，可能和手绘排版不同（关系代数语义）。
 - **storyboard：图上画在哪就是哪**——pinned 布局原样采用源几何，保真度逐条验收。
+- **keyframe：图上画在哪是起草**——pinned 采用（量出值是近似），定稿以目检为准，之后可转 declarative 微调。
 - 纯装饰图形（没有 `data-ent`）被忽略，不会进入场景。
-- declarative 的连线折线端点来自 `connects`；storyboard 优先用源 `wire`，无则按端点派生。
+- declarative 的连线折线端点来自 `connects`；storyboard/keyframe 优先用源 `wire`，无则按端点派生。

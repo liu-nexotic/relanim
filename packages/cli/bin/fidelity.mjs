@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// [ADR-0031] relanim fidelity —— storyboard 场景的几何级保真度验收（L4-A）。
+// [ADR-0031] relanim fidelity —— storyboard/keyframe 场景的几何级保真度验收（L4-A）。
 //
 //   node packages/cli/bin/fidelity.mjs <场景目录|scene.json> [--json] [--final]
 //
@@ -8,8 +8,9 @@
 // 阈值来自 scene.meta.layout.fidelity（缺省 align≥0.95 · order=1 · centerDelta≤0.03）。
 // --final：验收**最终帧**（sample(duration)）而非静态布局 —— 时间轴若把实体
 //          移走/隐藏/未画完，最终帧口径会逐条点名（分镜契约：动画结束必须呈现完整分镜）。
+// [ADR-0036] keyframe 场景同样适用（定稿期契约）；量出回填实体在报告里点名 measured:N。
 //
-// 退出码：0 通过；1 未达标（逐条点名）；2 用法错误 / 不是 storyboard 场景。
+// 退出码：0 通过；1 未达标（逐条点名）；2 用法错误 / 不是 storyboard/keyframe 场景。
 
 import { readFileSync, existsSync } from "node:fs";
 import { resolve, join, dirname } from "node:path";
@@ -31,8 +32,9 @@ try { scene = JSON.parse(readFileSync(scenePath, "utf8")); } catch (e) {
   console.error(`${scenePath} 不是合法 JSON：${e.message}`);
   process.exit(2);
 }
-if (scene?.meta?.layout?.mode !== "storyboard" || !scene?.meta?.source?.geometry) {
-  console.error("fidelity：不是 storyboard 场景（缺 meta.layout.mode=storyboard / meta.source.geometry）");
+const mode = scene?.meta?.layout?.mode;
+if ((mode !== "storyboard" && mode !== "keyframe") || !scene?.meta?.source?.geometry) {
+  console.error("fidelity：不是 storyboard/keyframe 场景（缺 meta.layout.mode=storyboard|keyframe / meta.source.geometry）");
   process.exit(2);
 }
 

@@ -77,6 +77,28 @@ relanim verify /tmp/scene1 && relanim compile /tmp/scene1 -o /tmp/scene1/out.htm
 ] }
 ```
 
+## keyframe 起步轨（`--mode keyframe` 自动生成，ADR-0036）
+
+`svg2scene --mode keyframe` 派生的时间轴**自带丰富默认动效**——起步即可渲染出有节奏的
+完整动画，你只需要在其上调整时机（配音对齐/叙事顺序）或替换个别动作，不必从零补料。
+
+形态（五层，全部机械派生、确定性）：
+
+| 层 | 动作 | 时机 |
+|:---|:---|:---|
+| title（`id:"title"` 或 tags 含 heading） | `enter from:above` | t=0.0 · 0.6s |
+| 锚点实体（纯被依赖者：不出现在任何非 connects 关系的 subject 位） | `enter from:scale` | t=0.4 起 · stagger 0.3 |
+| 其余实体（拓扑序：被依赖者先入场；同层按声明序） | `enter from:below` | 锚点后接续 · stagger 0.25 |
+| connects 主体 | `draw`（0→1 · 0.9s） | 两端实体入场完成后 +0.3 |
+| 强调实体（`data-focus="true"`，至多 1 个） | `emphasize pulse` | 全部入场后 +0.5 |
+
+硬不变量：**结束态 = 构图**（enter/draw/emphasize 终态中性，`fidelity --final` 强制）；
+**enter 前不可见**（opacity 0 起点）；连线未 draw 前不出现（stroke_progress 0）。
+未声明 `data-focus` 则没有 emphasize 轨。拓扑出现循环依赖时按声明序兜底（不报错、不引入随机性）。
+
+调度建议：在派生轨之上做**加法编辑**——改 `start` 对齐配音、插入 `move`/`exit`/`morph`，
+不要删掉 enter/draw 的终态中性结构（否则最终帧验收会点名）。
+
 ## ⚠️ 文字叠在形状上时，必须加 `contains` 断言
 
 `rect` / `circle` 的尺寸是**固定的**（`rect` = 160×100），而 `text` 的宽度按内容算。

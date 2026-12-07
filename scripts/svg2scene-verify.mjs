@@ -110,6 +110,119 @@ check(
   badText.errors.join("；") || "未报错",
 );
 
+/* --- K. keyframe 模式（ADR-0036，T-050） --- */
+const kfSvg = readFileSync(join(ROOT, "docs/svg2scene/keyframe-sample.svg"), "utf8");
+const kf = svg2scene(kfSvg, { mode: "keyframe", sourcePath: "keyframe-sample.svg" });
+const kfGeom = kf.scene.meta?.source?.geometry?.entities ?? {};
+const kfTracks = kf.timeline?.tracks ?? [];
+check("K1 keyframe 无注解错误", kf.errors.length === 0, kf.errors.length ? kf.errors.join("；") : "0 errors");
+check(
+  "K2 meta.layout mode/seed/fidelity",
+  kf.scene.meta?.layout?.mode === "keyframe"
+    && kf.scene.meta?.layout?.seed === "keyframe"
+    && kf.scene.meta?.layout?.fidelity?.align === 0.95,
+  JSON.stringify(kf.scene.meta?.layout),
+);
+const kfMeasured = Object.values(kfGeom).filter((g) => g.measured === true);
+const kfShaped = Object.values(kfGeom).filter((g) => g.bboxSource === "shape");
+check(
+  "K3 量出回填：纯文字 measured、arrow 不量出（T-052 后：带子形状的实体不再标 measured）",
+  kfGeom.title?.bboxSource === "measured" && kfGeom.title?.measured === true
+    && kfGeom.status?.measured === true
+    && kfGeom.src?.bboxSource === "shape" && kfGeom.src?.measured === undefined
+    && kfGeom.w1?.measured === undefined
+    && kfGeom.w1?.derived === true,
+  `measured=${kfMeasured.length} shape=${kfShaped.length} w1=${JSON.stringify(kfGeom.w1)}`,
+);
+check(
+  "K4 量出 bbox 位置来自子形状/文字锚点（非原点堆叠）",
+  kfGeom.title.bbox[0] > 100 && kfGeom.src.bbox[0] > 100 && kfGeom.status.bbox[1] > kfGeom.dev.bbox[1],
+  JSON.stringify({ title: kfGeom.title.bbox, src: kfGeom.src.bbox, status: kfGeom.status.bbox }),
+);
+check(
+  "K4b [T-052] 子形状尺寸被尊重：src/ci/dev bbox = rect 真实尺寸 200×70",
+  (() => {
+    const exp = { src: [200, 300, 200, 70], ci: [560, 300, 200, 70], dev: [920, 300, 200, 70] };
+    return Object.entries(exp).every(([id, b]) =>
+      kfGeom[id]?.bbox?.every((v, i2) => Math.abs(v - b[i2]) <= TOL) && kfGeom[id]?.bboxSource === "shape");
+  })(),
+  JSON.stringify({ src: kfGeom.src.bbox, ci: kfGeom.ci.bbox, dev: kfGeom.dev.bbox }),
+);
+check(
+  "K4c [T-052] 纯文字实体维持量出：title/status measured:true、w/h 来自 entitySize",
+  kfGeom.title.measured === true && kfGeom.status.measured === true
+    && kfGeom.title.bboxSource === "measured" && kfGeom.status.bboxSource === "measured"
+    && Math.abs(kfGeom.status.bbox[2] - 124.67) <= 0.01 && Math.abs(kfGeom.status.bbox[3] - 25.67) <= 0.01,
+  JSON.stringify({ title: kfGeom.title.bbox, status: kfGeom.status.bbox }),
+);
+check(
+  "K5 data-focus 恰好 1 个（ci）",
+  kf.scene.entities.filter((e) => e.focus === true).map((e) => e.id).join(",") === "ci",
+  JSON.stringify(kf.scene.entities.filter((e) => e.focus === true).map((e) => e.id)),
+);
+const kfTrack = (id, action) => kfTracks.filter((tr) => tr.subject === id && tr.action === action);
+check(
+  "K6 起步轨五层形态",
+  kfTrack("title", "enter").length === 1 && kfTrack("title", "enter")[0].params?.from === "above"
+    && kfTrack("src", "enter")[0]?.params?.from === "scale" && kfTrack("src", "enter")[0]?.start === 0.4
+    && kfTrack("ci", "enter")[0]?.params?.from === "below" && kfTrack("dev", "enter")[0]?.start > kfTrack("ci", "enter")[0]?.start
+    && kfTrack("status", "enter")[0]?.start > kfTrack("dev", "enter")[0]?.start
+    && kfTrack("w1", "draw").length === 1 && kfTrack("w1", "enter").length === 0
+    && kfTrack("ci", "emphasize").length === 1 && kfTrack("ci", "emphasize")[0].params?.kind === "pulse"
+    && kfTrack("src", "emphasize").length === 0,
+  JSON.stringify(kfTracks.map((tr) => `${tr.subject}:${tr.action}@${tr.start}`)),
+);
+check(
+  "K7 draw 在其两端实体入场完成后 +0.3",
+  (() => {
+    const endsOf = (tr) => ["from", "to"].map((k) => {
+      // 从 sample SVG 关系里查两端；这里直接从 kf.scene.relations 反查
+      return null;
+    });
+    const relOf = new Map(kf.scene.relations.filter((r) => r.primitive === "connects").map((r) => [r.subject, r]));
+    return kfTracks.filter((tr) => tr.action === "draw").every((tr) => {
+      const rel = relOf.get(tr.subject);
+      const endIds = ["from", "to"].map((k) => (typeof rel?.params?.[k] === "string" ? rel.params[k].split(":")[0] : ""));
+      const lastEnter = Math.max(
+        ...endIds.map((id) => {
+          const t = kfTracks.find((x) => x.subject === id && x.action === "enter");
+          return t ? t.start + t.duration : 0;
+        }),
+      );
+      return tr.start >= lastEnter + 0.3 - 1e-9;
+    });
+  })(),
+  JSON.stringify(kfTracks.filter((tr) => tr.action === "draw").map((tr) => tr.start)),
+);
+const kfPinned = compile(kf.scene);
+check("K8 pinned 布局 status=ok", kfPinned.status === "ok", `status=${kfPinned.status}`);
+const { compileTimeline, createSampler } = await import("../packages/timeline/index.mjs");
+const { frameFidelity } = await import("../packages/layout/index.mjs");
+const kfProgram = compileTimeline(kf.timeline, { layout: kfPinned, scene: kf.scene });
+const kfFrame = createSampler(kfProgram.program)(kfProgram.program.duration);
+const kfFinal = frameFidelity(kf.scene, kfPinned, kfFrame);
+check(
+  "K9 结束态 = 构图（最终帧采样后中心/尺寸回到 pinned 几何）",
+  kfFinal.ok === true,
+  kfFinal.ok ? "frameFidelity ok" : kfFinal.fails.join("；"),
+);
+const kfDeclarative = svg2scene(kfSvg); // 同一 SVG 走 declarative：measured 不出现
+check(
+  "K10 measured 只在 keyframe 模式出现",
+  kfDeclarative.scene.meta?.source === undefined && kfDeclarative.timeline.tracks.every((tr) => tr.action === "enter" || tr.action === "draw"),
+  `meta.source=${kfDeclarative.scene.meta?.source === undefined ? "无" : "有"}`,
+);
+const kfFocusMany = svg2scene(
+  kfSvg.replace('data-ent="dev" data-type="badge"', 'data-ent="dev" data-type="badge" data-focus="true"'),
+  { mode: "keyframe" },
+);
+check(
+  "K11 多个 data-focus 取声明序第一个",
+  kfFocusMany.scene.entities.filter((e) => e.focus === true).map((e) => e.id).join(",") === "ci"
+    && kfFocusMany.timeline.tracks.filter((tr) => tr.action === "emphasize").length === 1,
+  JSON.stringify(kfFocusMany.scene.entities.filter((e) => e.focus === true).map((e) => e.id)),
+);
+
 /* --- 输出 --- */
 let tmp = null;
 try {

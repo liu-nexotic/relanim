@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  [ADR-0036] svg2scene keyframe 模式样例：Agent 早期先出的关键单帧（构图即意图）。
+  与 annotated.svg（storyboard 契约）的差异：
+    · 文字**不带 data-bbox** —— keyframe 模式由引擎按固有尺寸量出回填（measured:true，
+      对 ADR-0030"不做近似"的模式内豁免）；构图定稿后可回填精确值。
+    · meta.layout.mode="keyframe" + seed="keyframe"；起步时间轴带丰富默认动效。
+    · data-focus="true" 标记强调目标（至多 1 个）→ 起步轨加 emphasize pulse。
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"
+     data-canvas="16:9" data-theme="neon-night" data-title="部署流程（关键帧样例）">
+
+  <!-- 装饰：显式豁免（ADR-0032） -->
+  <rect data-decor="true" x="40" y="40" width="1520" height="820" fill="none" stroke="#334155" stroke-dasharray="6 6"/>
+
+  <g data-region-def='{"top":{"anchor":"top","coverage":0.18,"capacity":1,"pad":"lg"}}'/>
+
+  <!-- 标题：无 data-bbox → 引擎量出（measured） -->
+  <g data-ent="title" data-type="text" data-text="部署流程" data-region="top"
+     data-style='{"font_size":"3xl","weight":"bold","align":"center"}'>
+    <text x="800" y="120" text-anchor="middle">部署流程</text>
+  </g>
+
+  <!-- 源头节点（锚点：无 incoming 关系 → from:scale 入场） -->
+  <g data-ent="src" data-type="badge" data-text="代码仓库" data-tone="primary">
+    <rect x="200" y="300" width="200" height="70" rx="10"/>
+    <text x="300" y="343" text-anchor="middle">代码仓库</text>
+  </g>
+
+  <!-- 构建节点（强调目标：data-focus） -->
+  <g data-ent="ci" data-type="badge" data-text="CI 构建" data-tone="accent" data-focus="true">
+    <rect x="560" y="300" width="200" height="70" rx="10"/>
+    <text x="660" y="343" text-anchor="middle">CI 构建</text>
+  </g>
+
+  <!-- 目标节点 -->
+  <g data-ent="dev" data-type="badge" data-text="开发板" data-tone="success">
+    <rect x="920" y="300" width="200" height="70" rx="10"/>
+    <text x="1020" y="343" text-anchor="middle">开发板</text>
+  </g>
+
+  <!-- 状态标签（依赖 dev：拓扑序在 dev 之后入场） -->
+  <g data-ent="status" data-type="text" data-text="固件 v1.2 就绪" data-style='{"font_size":"md"}'>
+    <text x="1020" y="440" text-anchor="middle">固件 v1.2 就绪</text>
+  </g>
+
+  <!-- 连线（arrow 实体，几何由 connects 派生；draw 在两端入场后） -->
+  <g data-ent="w1" data-type="arrow" data-head="end" data-style='{"stroke":"primary"}'/>
+  <g data-ent="w2" data-type="arrow" data-head="end" data-style='{"stroke":"success"}'/>
+
+  <!-- 关系 -->
+  <g data-rel='{"primitive":"centered","subject":"title","region":"top","params":{"axis":"x"}}'/>
+  <g data-rel='{"primitive":"relative_to","subject":"ci","target":"src","params":{"direction":"right","gap":"xl"}}'/>
+  <g data-rel='{"primitive":"aligned","subject":"ci","target":"src","strength":"medium","params":{"edge":"center_y"}}'/>
+  <g data-rel='{"primitive":"relative_to","subject":"dev","target":"ci","params":{"direction":"right","gap":"xl"}}'/>
+  <g data-rel='{"primitive":"aligned","subject":"dev","target":"ci","strength":"medium","params":{"edge":"center_y"}}'/>
+  <g data-rel='{"primitive":"relative_to","subject":"status","target":"dev","params":{"direction":"below","gap":"md"}}'/>
+  <g data-rel='{"primitive":"connects","subject":"w1","params":{"from":"src:right","to":"ci:left","via":"straight"}}'/>
+  <g data-rel='{"primitive":"connects","subject":"w2","params":{"from":"ci:right","to":"dev:left","via":"straight"}}'/>
+</svg>

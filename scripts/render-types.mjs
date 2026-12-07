@@ -156,12 +156,25 @@ const count = (s, re) => (s.match(re) ?? []).length;
 {
   const id = "ar";
   const { boxes, at } = make([{ id, type: "arrow", content: { head: "end", style: "straight" }, style: { stroke: "muted" } }], [onMid(id)]);
-  const g = segOf(at(0), id);
   const b = boxes[id];
-  const line = tag(g, /<line\b[^>]*>/);
-  const head = tag(g, /<polygon\b[^>]*>/);
+  // [T-051] 用 draw 轨分别采 progress=0 / progress=1 两帧，验证头部随线体门控
+  const gate = make(
+    [{ id: "ag", type: "arrow", content: { head: "end", style: "straight" }, style: { stroke: "muted" } }],
+    [onMid("ag")],
+    [{ subject: "ag", action: "draw", start: 0, duration: 1 }],
+  );
+  const g1 = segOf(gate.at(0), "ag"); // draw 未开始：progress=0
+  const g2 = segOf(gate.at(1), "ag"); // draw 结束：progress=1
+  const g0 = segOf(at(0), id); // 无 draw 轨：progress 恒 1
+  const line = tag(g0, /<line\b[^>]*>/);
+  const head = tag(g0, /<polygon\b[^>]*>/);
   check("arrow", "杆走到 w-12", line.includes(`x2="${r2(b.w - 12)}"`) && line.includes(`stroke="#94a3b8"`) && line.includes(`stroke-dasharray="${r2(b.w - 12)}"`), line);
   check("arrow", "箭头三角形与杆同色", head.startsWith(`<polygon points="${r2(b.w - 12)},`) && head.includes(`fill="#94a3b8"`), head);
+  check("arrow", "T-051 门控：progress=0 → 头部 polygon 不渲染", count(g1, /<polygon\b/g) === 0, g1.match(/<polygon\b[^>]*>/)?.[0] ?? "（无 polygon）");
+  check("arrow", "T-051 门控：progress=1 → 头部渲染且与静态一致", (() => {
+    const h1 = tag(g2, /<polygon\b[^>]*>/);
+    return !!h1 && h1 === head;
+  })(), `${tag(g2, /<polygon\b[^>]*>/)} vs 静态 ${head}`);
 }
 
 /* 7. image —— ① 非 data: src → 占位框 + 山形 + 太阳 ② data: URI → <image>（ADR-0025 §2.3） */

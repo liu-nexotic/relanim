@@ -56,7 +56,7 @@
     {
       "id": "skill/02-actions",
       "source": "skill/demos/**",
-      "digest": "f5e7aa13b03fc85ea0da945f78708a58b93d85388e2a29700ff80dd0107c6c0f",
+      "digest": "0d6c15c46633b6ed0a6a374db3221a987018d880395d5b94c2a60a273634649d",
       "status": "ok",
       "entities": 4,
       "duration": 4,
@@ -122,7 +122,7 @@
     {
       "id": "template/flow",
       "source": "skill/assets/templates/**",
-      "digest": "6633534375664f45069b77be71b31f0cee1aae0d1270a17a0df883cf57baa19d",
+      "digest": "4a8493ed94d0825d455607c2c6ebd4a531470627fe1c803e7d6d24279bfbe1a0",
       "status": "ok",
       "entities": 6,
       "duration": 3.6,
@@ -393,6 +393,17 @@
       "frames": 5,
       "feedback": "ok 4e",
       "audit": "ok 4e 1t 2s"
+    },
+    {
+      "id": "svg2scene/keyframe-sample",
+      "source": "docs/svg2scene/**（keyframe）",
+      "digest": "f27b345b150c84521c5b2f08066a9b0c77f1684bde1dd980ed3dc4acbab90b89",
+      "status": "ok",
+      "entities": 7,
+      "duration": 3.65,
+      "frames": 5,
+      "feedback": "ok 7e",
+      "audit": "ok 7e 8t 3.65s"
     }
   ]
 }

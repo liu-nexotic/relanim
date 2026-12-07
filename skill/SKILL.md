@@ -73,6 +73,7 @@ relanim doctor     # node ≥22 · 引擎根 · kiwi.js
 | 五通道全绿但"看起来不对" · 用 **VLM** 看渲染帧 | `references/feedback.md` §VLM 渲染验收 |
 | 模板与转场清单、主题、省 token 改法、**出片（gif/mp4）** | `references/templates.md` |
 | 手写 SVG 概念图 → 场景（`data-ent`/`data-rel` 注解） | `references/svg2scene.md` |
+| **长动画**（先出关键单帧定构图，起步自动带动效） | `references/svg2scene.md` §keyframe 模式 |
 
 ## 命令速查
 

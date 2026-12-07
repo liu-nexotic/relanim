@@ -29,11 +29,12 @@
 //   vlm <dir|scene.json> [--frames N] [--all] [--json] [--no-start]
 //                                   VLM 渲染验收；端点未启动时按 vlm.config.json 的
 //                                   localStart 拉起；服务端闲置 VLM_IDLE_SECONDS（默认 120s）自动退出
-//   svg2scene <input.svg> [--out <dir>] [--mode declarative|storyboard] [--check]
-//                                   手绘 SVG 导入（ADR-0029/0030）；storyboard = 精确几何摄取
+//   svg2scene <input.svg> [--out <dir>] [--mode declarative|storyboard|keyframe] [--check]
+//                                   手绘 SVG 导入（ADR-0029/0030/0036）；storyboard = 精确几何摄取，
+//                                   keyframe = 关键帧起草（量出回填 + 丰富起步轨）
 //   fidelity <dir|scene.json> [--json] [--final]
-//                                   storyboard 几何保真度（ADR-0031）：align/order/centerDelta；
-//                                   --final 验收最终帧 sample(duration)（含可见性/画完检查）
+//                                   storyboard/keyframe 几何保真度（ADR-0031）：
+//                                   align/order/centerDelta；--final 验收最终帧 sample(duration)（含可见性/画完检查）
 //
 // 退出码：0 成功；1 编译/校验失败；2 用法错误。
 // 引擎根解析顺序：--root · $RELANIM_ROOT · 从本文件向上找 packages/ · ~/relanim。
@@ -85,9 +86,9 @@ const HELP = `relanim <命令> [参数]     引擎根: $RELANIM_ROOT 或 ~/relan
                                        gif/mp4 需要系统 ffmpeg（relanim export --doctor 自检）
   vlm <dir|scene.json> [--frames N] [--all] [--json] [--no-start]
                                        VLM 验收；未启动时按 localStart 拉起，闲置后自动退出
-  svg2scene <input.svg> [--out <dir>] [--mode declarative|storyboard] [--check]
-                                       手绘 SVG 导入；storyboard = 精确几何摄取（L4-A）
-  fidelity <dir|scene.json> [--json] [--final]   storyboard 几何保真度（--final 验收最终帧）`;
+  svg2scene <input.svg> [--out <dir>] [--mode declarative|storyboard|keyframe] [--check]
+                                       手绘 SVG 导入；storyboard = 精确几何（L4-A）· keyframe = 关键帧起草
+  fidelity <dir|scene.json> [--json] [--final]   几何保真度（storyboard/keyframe；--final 验收最终帧）`;
 
 if (!cmd || has("--help") || has("-h")) { console.log(HELP); process.exit(cmd ? 0 : 2); }
 
@@ -441,7 +442,7 @@ async function cmdVlm() {
 
 async function cmdSvg2scene() {
   const input = positional[1];
-  if (!input) { console.error("用法: relanim svg2scene <input.svg> [--out <dir>] [--mode declarative|storyboard] [--check]"); process.exit(2); }
+  if (!input) { console.error("用法: relanim svg2scene <input.svg> [--out <dir>] [--mode declarative|storyboard|keyframe] [--check]"); process.exit(2); }
   if (!ROOT) { console.error("找不到 relanim 引擎根：设 $RELANIM_ROOT 或在仓库内运行"); process.exit(2); }
   const r = spawnSync(process.execPath, [join(ROOT, "packages/cli/bin/svg2scene.mjs"), ...argv.slice(1)], { stdio: "inherit" });
   process.exit(r.status ?? 1);
@@ -450,8 +451,9 @@ async function cmdSvg2scene() {
 async function cmdFidelity() {
   const { scene, timeline } = paths(positional[1]);
   const s = load(scene);
-  if (s?.meta?.layout?.mode !== "storyboard" || !s?.meta?.source?.geometry) {
-    console.error("fidelity：不是 storyboard 场景（先 svg2scene --mode storyboard 导入）");
+  const m = s?.meta?.layout?.mode;
+  if ((m !== "storyboard" && m !== "keyframe") || !s?.meta?.source?.geometry) {
+    console.error("fidelity：不是 storyboard/keyframe 场景（先 svg2scene --mode storyboard|keyframe 导入）");
     process.exit(2);
   }
   const e = await engine();

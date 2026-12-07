@@ -320,6 +320,35 @@ check("E1 schema 有 metaSource/metaLayout/sourceGeometry 定义", !!(schema.$de
 check("E2 meta.layout.mode 枚举含 storyboard", schema.$defs.metaLayout.properties.mode.enum.includes("storyboard"), JSON.stringify(schema.$defs.metaLayout.properties.mode.enum));
 check("E3 sourceEntityGeom.bbox 允许 null 或 4 数值", schema.$defs.sourceEntityGeom.properties.bbox.oneOf?.length === 2, "oneOf[null, array4]");
 
+/* --- H. keyframe 起步轨不变量（[ADR-0036]，T-050） --- */
+// keyframe 与 storyboard 共享最终帧契约（结束态 = 构图），这里对 keyframe 样例做同口径断言。
+const kfSample = svg2scene(readFileSync(join(ROOT, "docs/svg2scene/keyframe-sample.svg"), "utf8"), { mode: "keyframe", sourcePath: "keyframe-sample.svg" });
+check("H1 keyframe 样例无注解错误", kfSample.errors.length === 0, kfSample.errors.join("；") || "0 errors");
+const kfLayout = compile(kfSample.scene);
+const kfProg = compileTimeline(kfSample.timeline, { layout: kfLayout, scene: kfSample.scene });
+const kfFinal = frameFidelity(kfSample.scene, kfLayout, createSampler(kfProg.program)(kfProg.program.duration));
+check("H2 结束态 = 构图（最终帧 frameFidelity 全绿）", kfFinal.ok && kfFinal.mode === "final", kfFinal.ok ? "ok" : kfFinal.fails.join("；"));
+// enter 前不可见：t=0 时所有带 enter 轨的实体 opacity=0（title 也在入场起点，同样不可见）；
+// connects 主体按 stroke_progress=0 隐身（不出现线头）
+const kfT0 = createSampler(kfProg.program)(0);
+const kfConnIds = new Set(kfSample.scene.relations.filter((r) => r.primitive === "connects").map((r) => r.subject));
+const kfEnterIds = kfSample.timeline.tracks.filter((tr) => tr.action === "enter").map((tr) => tr.subject);
+const kfLeak = kfEnterIds.filter((id) => (kfT0.byId?.[id]?.opacity ?? 0) > 0);
+check("H3 enter 前不可见（t=0 全部 opacity=0）", kfLeak.length === 0, JSON.stringify(kfLeak));
+// 连线 draw 前不出现：t=0 stroke_progress=0
+const kfStroke0 = [...kfConnIds].every((id) => (kfT0.byId?.[id]?.stroke_progress ?? 1) === 0);
+check("H4 draw 前 stroke_progress=0（连线不提前出现）", kfStroke0, JSON.stringify([...kfConnIds].map((id) => kfT0.byId?.[id]?.stroke_progress)));
+// emphasize 只安排给 focus 实体，且在全体入场后
+const kfEmph = kfSample.timeline.tracks.filter((tr) => tr.action === "emphasize");
+const kfLastEnterEnd = Math.max(...kfSample.timeline.tracks.filter((tr) => tr.action === "enter").map((tr) => tr.start + tr.duration));
+check(
+  "H5 emphasize 至多 1 个且在全体入场后",
+  kfEmph.length === 1 && kfEmph[0].subject === "ci" && kfEmph[0].start >= kfLastEnterEnd + 0.5 - 1e-9,
+  JSON.stringify(kfEmph),
+);
+// keyframe 场景同样 schema 合法（E2 的 keyframe 枚举扩展）
+check("E4 meta.layout.mode 枚举含 keyframe", schema.$defs.metaLayout.properties.mode.enum.includes("keyframe"), JSON.stringify(schema.$defs.metaLayout.properties.mode.enum));
+
 /* --- 输出 --- */
 if (fails.length) {
   console.log(`STORYBOARD FAIL ${oks.length}/${oks.length + fails.length}`);

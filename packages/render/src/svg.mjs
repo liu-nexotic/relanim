@@ -91,6 +91,10 @@ const W = (v) => r2(v);
 function dashAttrs(len, p, dashed = false) {
   if (dashed && p >= 1) return { "stroke-dasharray": "8 5" };
   const L = Math.max(0.01, len);
+  // [T-051] p=0 时 dashoffset 恰落在 dash/gap 边界上，round cap 会画出
+  // 一个直径=线宽的零长度圆点（librsvg 实测）——加 opacity:0 彻底隐藏。
+  // p>0 时不多出任何属性（产物逐字节不变）。
+  if (p <= 0) return { "stroke-dasharray": W(L), "stroke-dashoffset": W(L), opacity: "0" };
   return { "stroke-dasharray": W(L), "stroke-dashoffset": W(L * (1 - Math.min(1, Math.max(0, p)))) };
 }
 
@@ -128,7 +132,24 @@ function topRoundedPath(w, h, r) {
 }
 
 /** 箭头三角形（指向 (bx,by)，沿 (ax,ay)→(bx,by) 方向） */
-function arrowHeadPoly(ax, ay, bx, by, hl, hw, color) {
+// [T-051] 箭头头部随线体一起受 stroke_progress 门控（ADR-0036 追注 §5）：
+// p=0 → 头部完全隐藏；p≥1 → 原样；0<p<1 → 头部只在已绘线长覆盖箭头落点后出现，
+// 出现时长按剩余进度放大（确定性纯函数，无随机/时间）。
+function arrowHeadScale(p) {
+  if (p <= 0) return 0;
+  if (p >= 1) return 1;
+  const APPEAR = 0.8; // 须实测：小于此值时头部会悬浮在未绘线段前方的空白里
+  const u = (p - APPEAR) / (1 - APPEAR);
+  return Math.min(1, Math.max(0, u));
+}
+
+/** 箭头三角形（指向 (bx,by)，沿 (ax,ay)→(bx,by) 方向；scale=0 时不渲染 —— [T-051] 门控） */
+function arrowHeadPoly(ax, ay, bx, by, hl, hw, color, scale = 1) {
+  if (scale <= 0) return null;
+  if (scale < 1) {
+    hl *= scale;
+    hw *= scale;
+  }
   const dx = bx - ax;
   const dy = by - ay;
   const d = Math.hypot(dx, dy) || 1;
@@ -182,17 +203,27 @@ function edgeElement(ent, state, theme, stroke, headMode) {
   ];
   const hl = sw >= 3 ? 13 : 9;
   const hw = sw >= 3 ? 6.5 : 5;
+  // [T-051] 头部与线体共用 stroke_progress 门控（dashAttrs 用同一进度）
+  const p = Math.min(1, Math.max(0, state.stroke_progress ?? 1));
+  const hs = arrowHeadScale(p);
   if (headMode === "end" || headMode === "both") {
     let i = pts.length - 1;
     while (i > 0 && Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) < 1e-6) i--;
-    if (i > 0) children.push(arrowHeadPoly(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], hl, hw, lineColor));
+    if (i > 0) {
+      const head = arrowHeadPoly(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], hl, hw, lineColor, hs);
+      if (head) children.push(head);
+    }
   }
   if (headMode === "both") {
-    let i = 0;
-    while (i < pts.length - 1 && Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) < 1e-6) i++;
-    if (i < pts.length - 1) children.push(arrowHeadPoly(pts[i + 1][0], pts[i + 1][1], pts[i][0], pts[i][1], hl, hw, lineColor));
+    let j = 0;
+    while (j < pts.length - 1 && Math.hypot(pts[j + 1][0] - pts[j][0], pts[j + 1][1] - pts[j][1]) < 1e-6) j++;
+    if (j < pts.length - 1) {
+      const head = arrowHeadPoly(pts[j + 1][0], pts[j + 1][1], pts[j][0], pts[j][1], hl, hw, lineColor, hs);
+      if (head) children.push(head);
+    }
   } else if (headMode === "end" && sw >= 3 && pts.length >= 2) {
-    children.push(el("circle", { cx: W(pts[0][0]), cy: W(pts[0][1]), r: "4.5", fill: lineColor }));
+    // 起点圆点同样受门控（p=0 隐藏；出现节奏与头部一致，避免圆点独自漂浮）
+    if (hs > 0) children.push(el("circle", { cx: W(pts[0][0]), cy: W(pts[0][1]), r: "4.5", fill: lineColor, opacity: W(hs) }));
   }
   if (ent.content.label && bestSeg > 0 && state.stroke_progress > 0.35) {
     const a = pts[bestSeg - 1];
@@ -430,6 +461,14 @@ function body(ent, state, theme, fill) {
       const sw = strokeWidthFor(ent.content.thickness);
       const len = w - 12;
       const lineColor = stroke === "none" ? resolveColor("fg", theme) : stroke;
+      // [T-051] 头部随线体受 stroke_progress 门控（progress=0 → 不渲染，ADR-0036 追注 §5）
+      // p=1 时顶点串与修前逐字节相同（base-first、深度 12/半宽 6）
+      const pr = Math.min(1, Math.max(0, state.stroke_progress ?? 1));
+      const hs = arrowHeadScale(pr);
+      const headEl = hs > 0 ? [el("polygon", {
+        points: `${W(w - 12 * hs)},${W(h / 2 - 6 * hs)} ${W(w)},${W(h / 2)} ${W(w - 12 * hs)},${W(h / 2 + 6 * hs)}`,
+        fill: lineColor,
+      })] : [];
       return el("g", {}, {
         children: [
           el("line", {
@@ -438,10 +477,7 @@ function body(ent, state, theme, fill) {
             "stroke-width": W(sw), "stroke-linecap": "round",
             ...dashAttrs(len, state.stroke_progress, ent.content.dashed === true),
           }),
-          el("polygon", {
-            points: `${W(w - 12)},${W(h / 2 - 6)} ${W(w)},${W(h / 2)} ${W(w - 12)},${W(h / 2 + 6)}`,
-            fill: lineColor,
-          }),
+          ...headEl,
         ],
       });
     }

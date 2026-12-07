@@ -1,4 +1,4 @@
-# 架构决策记录 (ADR)
+﻿# 架构决策记录 (ADR)
 
 > **公开分发说明**：本仓库包含引擎、技能和设计文档；内部会话记录、研究笔记与项目管理文件
 > 不随公开仓库分发。下面 ADR 中指向这些文件的链接是历史引用。
@@ -150,6 +150,13 @@
 | [0027](0027-vlm-local-lifecycle.md) | VLM 本地生命周期：显式 `localStart` + 服务端闲置 120s 退出 | accepted | 2026-12-06 |
 | [0028](0028-connects-relation.md) | `connects`：跨实体端口级连线（第 10 个关系原语） | accepted | 2026-12-07 |
 | [0029](0029-svg2scene-import.md) | `svg2scene`：手写 SVG 注解导入（只映射声明，不猜坐标） | accepted | 2026-12-07 |
+| [0030](0030-storyboard-ingestion-pinned-layout.md) | storyboard 精确摄取与 pinned 布局（L4-A；文字精确契约；零坐标豁免） | accepted | 2026-12-07 |
+| [0031](0031-geometric-fidelity-metric.md) | 几何级保真度口径（align/order/centerDelta；非像素） | accepted | 2026-12-07 |
+| [0032](0032-source-coverage.md) | 源覆盖率：未注解可见图形必须显式豁免（coverage；data-decor） | accepted | 2026-12-07 |
+| [0033](0033-entity-limit-24.md) | 实体上限 12→24（手绘导入实体数由源图决定；类型词典 ≤12 种不变） | accepted | 2026-12-07 |
+| [0034](0034-design-system-upgrade.md) | 视觉设计系统升级（Route A：主题直通、1080p 字号、表面变体与工程图元） | accepted | 2026-12-07 |
+| [0035](0035-image-ratio.md) | image 实体声明式宽高比 `content.ratio` | accepted | 2026-12-07 |
+| [0036](0036-keyframe-first-pipeline.md) | keyframe-first 分镜流水线：关键帧起草模式 + 量出回填豁免（对 ADR-0030 模式内豁免） | accepted | 2026-12-07 |
 
 > **2026-10-17, ranim-09（真实使用测试的缺陷修复）**：新增 **0022**。
 > 三条要记住的：① `line` 的几何**由 `content.orientation` 决定**（竖直 = 沿 y 走满 h）；

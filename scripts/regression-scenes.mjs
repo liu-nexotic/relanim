@@ -25,6 +25,7 @@ import { compileTimeline, createSampler, audit, ACTIONS } from "../packages/time
 import { prepare, renderFrameSVG } from "../packages/render/index.mjs";
 import { DEFAULT_THEME, THEMES } from "../packages/render/src/theme.mjs";
 import { verify } from "../packages/feedback/index.mjs";
+import { svg2scene } from "../packages/cli/bin/svg2scene.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -177,6 +178,13 @@ export function buildScenes() {
     };
     push(`action/${name}`, "程序化：动作矩阵", { ...st.scene, meta: { ...st.scene.meta, title: `动作 ${name}` } }, tl);
   }
+
+  // ⑤ [ADR-0036] keyframe 样例（svg2scene --mode keyframe 的端到端产物：
+  //    量出回填几何 + 丰富默认动效起步轨，锁定五层入场/draw/emphasize 的指纹）
+  const kfSvgText = readFileSync(join(ROOT, "docs/svg2scene/keyframe-sample.svg"), "utf8");
+  const kf = svg2scene(kfSvgText, { mode: "keyframe", sourcePath: "keyframe-sample.svg" });
+  if (kf.errors.length) throw new Error(`keyframe 样例导入失败: ${kf.errors.join("; ")}`);
+  push("svg2scene/keyframe-sample", "docs/svg2scene/**（keyframe）", kf.scene, kf.timeline);
 
   return out;
 }

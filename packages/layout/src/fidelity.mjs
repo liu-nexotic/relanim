@@ -9,6 +9,10 @@
 //   coverage    [ADR-0032] 源覆盖率：源 SVG 里未注解的可见图形数必须为 0
 //               （装饰须 data-decor 显式豁免）——"没画完"机械可查
 //
+// [ADR-0036] keyframe 模式：fidelity 是**定稿期契约**（几何来自关键帧起草）；
+//   量出回填的实体标 measured:true（ADR-0030"不做近似"的模式内豁免），
+//   报告以 `measured:N` 点名 —— 提示这些实体的几何是近似值，定稿后可回填精确 data-bbox。
+//
 // 纯函数：同输入同输出。不读时间轴、不读渲染层。
 
 import { matrixFromBoxes, expectedMatrix, acceptedCodes } from "./matrix.mjs";
@@ -130,6 +134,10 @@ export function fidelity(scene, layout) {
     const named = unannotated.slice(0, 5).map((u) => `${u.tag}@${Array.isArray(u.bbox) ? u.bbox.map((v) => Math.round(v)).join(",") : "?"}`);
     fails.push(`coverage ${unannotated.length} 个源图形未注解（${named.join("；")}${unannotated.length > 5 ? "；…" : ""}；装饰标 data-decor="true"）`);
   }
+  // [ADR-0036] keyframe 量出回填：只提示不判红 —— 几何是起草，量出值用于构图评审。
+  // 正常态在 summary 行附 `measured:N`（见 fidelitySummary）；异常态这里不展开。
+  const measured = Object.values(scene?.meta?.source?.geometry?.entities ?? {})
+    .filter((g) => g?.measured === true).length;
 
   return {
     ok: fails.length === 0,
@@ -138,9 +146,10 @@ export function fidelity(scene, layout) {
     centerDelta: round4(centerDelta),
     sizeDelta: round4(sizeDelta),
     coverage: round4(unannotated.length ? 0 : 1),
+    measured,
     thresholds: th,
     fails,
-    stats: { entities: order.length, asserted, satisfied, pairs, unannotated: unannotated.length },
+    stats: { entities: order.length, asserted, satisfied, pairs, unannotated: unannotated.length, measured },
   };
 }
 
@@ -193,9 +202,13 @@ export function frameFidelity(scene, layout, frame) {
   };
 }
 
-/** 一行反馈（沉默即正确；异常态点名，≤150 tok 量级）。 */
+/** 一行反馈（沉默即正确；异常态点名，≤150 tok 量级）。
+ *  [ADR-0036] keyframe 场景（有量出回填实体时）在正常态行尾附 `measured:N`：
+ *  这是唯一一个让正常态输出变长的口子，理由记录在 ADR-0036 —— measured:N 是
+ *  "这些几何是近似值"的定稿提示，Agent 靠它决定是否回填精确 data-bbox。 */
 export function fidelitySummary(r) {
   const label = r.mode === "final" ? "final fidelity" : "fidelity";
-  if (r.ok) return `${label} ok · align ${r.align} · order ${r.order}${r.coverage !== undefined ? ` · coverage ${r.coverage}` : ""}`;
+  const measured = r.measured > 0 ? ` · measured ${r.measured}` : "";
+  if (r.ok) return `${label} ok · align ${r.align} · order ${r.order}${r.coverage !== undefined ? ` · coverage ${r.coverage}` : ""}${measured}`;
   return `${label} FAIL · ${r.fails.join(" · ")}`;
 }

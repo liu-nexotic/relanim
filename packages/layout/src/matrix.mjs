@@ -151,8 +151,14 @@ export function expectedMatrix(scene) {
       case "aligned": {
         if (!target) break;
         const edge = p.edge ?? DEFAULTS.relation.edge;
-        if (edge === "left" || edge === "right" || edge === "center_x") putSym(subj[0], target, "h", "ov", rel.id);
-        else putSym(subj[0], target, "v", "ov", rel.id);
+        // [ADR-0036 §7.2] aligned + offset：作者意图是"对齐 + 固定偏移"，
+        // 两盒在该轴是否重叠**不是意图的一部分**（offset 大于半宽/半高和时盒必然分离）。
+        // 期望矩阵只有 ov/in/out 三档，表达不了"对齐+偏移" → 不断言（"*"），
+        // 几何忠实性由 fidelity 的 order/centerDelta 对源几何校验兜住。
+        // 无 offset 的 aligned 仍断言 ov（对齐即该轴中心重合，盒必然重叠）。
+        const code = p.offset !== undefined ? "*" : "ov";
+        if (edge === "left" || edge === "right" || edge === "center_x") putSym(subj[0], target, "h", code, rel.id);
+        else putSym(subj[0], target, "v", code, rel.id);
         break;
       }
       case "inside": {

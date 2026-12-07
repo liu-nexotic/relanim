@@ -353,10 +353,16 @@
               "enum": [
                 "data-bbox",
                 "shape",
-                "path"
-              ]
+                "path",
+                "measured"
+              ],
+              "description": "[ADR-0036] measured = 引擎按固有尺寸量出的近似 bbox（仅 keyframe 模式；对 ADR-0030 不做近似的模式内豁免）"
             }
           ]
+        },
+        "measured": {
+          "type": "boolean",
+          "description": "[ADR-0036] true = bbox 由引擎量出（近似值）；fidelity 报告点名 measured:N。仅 keyframe 模式出现"
         },
         "derived": {
           "type": "boolean",
@@ -384,9 +390,16 @@
         "mode": {
           "enum": [
             "relational",
-            "storyboard"
+            "storyboard",
+            "keyframe"
           ],
-          "description": "缺省 relational（关系代数求解）；storyboard = pinned（ADR-0030）"
+          "description": "缺省 relational（关系代数求解）；storyboard = pinned（ADR-0030）；keyframe = 关键帧起草（ADR-0036，同 pinned + 定稿期契约）"
+        },
+        "seed": {
+          "enum": [
+            "keyframe"
+          ],
+          "description": "[ADR-0036] 几何来源标记：keyframe = 来自关键帧摄取的起草几何（可转 declarative 微调）"
         },
         "fidelity": {
           "type": "object",

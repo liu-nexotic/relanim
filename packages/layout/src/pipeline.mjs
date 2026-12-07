@@ -268,7 +268,10 @@ export function compile(scene, options = {}) {
     id: r.id ?? `r#${i}`,
   }));
 
-  if (scene?.meta?.layout?.mode === "storyboard") {
+  // [ADR-0030/0036] storyboard 与 keyframe 同走 pinned 分支：源 bbox 是几何事实。
+  // keyframe 的几何是"起草"（seed），定稿以关键帧目检为准 —— 但派生动画的结束态
+  // 必须回到该构图（fidelity --final 契约），所以布局同样不重排。
+  if (scene?.meta?.layout?.mode === "storyboard" || scene?.meta?.layout?.mode === "keyframe") {
     return compileStoryboard(scene, { canvas, safe, entities, byId, order, relations, notes });
   }
 

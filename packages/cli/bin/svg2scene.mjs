@@ -3,13 +3,19 @@
 //
 // 用法：
 //   node packages/cli/bin/svg2scene.mjs <input.svg> [--out <dir>]
-//       [--mode declarative|storyboard] [--check] [--force]
+//       [--mode declarative|storyboard|keyframe] [--check] [--force]
 //
-// 两种模式：
+// 三种模式：
 //   declarative（缺省，ADR-0029）：只映射 data-* 声明，几何属性一律忽略，布局由求解器决定。
 //   storyboard（ADR-0030/0031，L4-A）：手绘分镜是**几何事实源** —— 解析 viewBox /
 //     嵌套 transform / 形状 bbox / 文字精确 bbox（data-bbox，不做近似）/ connects 源折线，
 //     写进 meta.source.geometry（实体层仍零坐标），布局走 pinned 分支。
+//   keyframe（ADR-0036，T-050）：storyboard 的摄取规则 + **起草姿态** ——
+//     meta.layout.mode="keyframe"、meta.layout.seed="keyframe"；文字缺 data-bbox 时
+//     引擎按实体固有尺寸量出近似 bbox 回填（标 measured:true，fidelity 报告点名 measured:N；
+//     这是对 ADR-0030 §2.3"不做近似"的 keyframe 模式内豁免）；并生成**带丰富默认动效**
+//     的起步时间轴（§4.2：enter 分层 + stagger + draws + emphasize）。
+//     几何是"起草"不是"长期契约"：定稿以关键帧目检为准，之后可转 declarative 微调。
 //
 // 约定（写在 SVG 元素的 data-* 属性里）：
 //
@@ -29,7 +35,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join, resolve, basename } from "node:path";
-import { FONT_TOKENS, canvasSize } from "../../layout/index.mjs";
+import { FONT_TOKENS, canvasSize, entitySize } from "../../layout/index.mjs";
 
 const FONT_TOKEN_LIST = Object.entries(FONT_TOKENS);
 function quantizeFontSize(px) {
@@ -70,6 +76,42 @@ function scanElements(svg, { collectUnannotated = false } = {}) {
   const clean = svg.replace(/<!--[\s\S]*?-->/g, "");
   const re = /<(\/?)([A-Za-z][\w:-]*)((?:\s+[^>]*?)?)(\/?)>/g;
   let m;
+  /** 子元素位置线索（[ADR-0036] keyframe 量出回填用）。结构：
+   *  { shape:[minX,minY] —— 形状子元素的顶边（最终用户坐标）；
+   *    text:{x,y,anchor} —— 首个文字子元素的锚点（x=起点/中心，y=基线）。} */
+  const SHAPE_TAGS = new Set(["rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "image"]);
+  const childHints = new Map(); // entId → { shape, text }
+  const recordHint = (entId, tag, attrs, matrix) => {
+    const h = childHints.get(entId) ?? { shape: null, text: null };
+    if (tag === "text") {
+      if (!h.text) {
+        const x = Number(attrs.x), y = Number(attrs.y);
+        if (Number.isFinite(x) && Number.isFinite(y)) {
+          h.text = { x, y, anchor: attrs["text-anchor"] === "middle" ? "middle" : "start" };
+        }
+      }
+    } else if (SHAPE_TAGS.has(tag)) {
+      let bb = null;
+      if (tag === "path") {
+        const segs = parsePath(attrs.d);
+        if (segs) bb = pathBbox(segs);
+      } else {
+        bb = shapeBbox(tag, attrs);
+      }
+      if (bb) {
+        if (matrix) bb = transformBbox(bb, matrix);
+        // [T-052] 完整 bbox（不只顶边）：keyframe 回填直接用形状的 w/h，
+        // 手绘尺寸不再被 entitySize 估值覆盖。多形状取并集（确定性：
+        // 按文档序扫描，min/max 合成）。
+        h.shape = h.shape
+          ? [Math.min(h.shape[0], bb[0]), Math.min(h.shape[1], bb[1]),
+             Math.max(h.shape[0] + h.shape[2], bb[0] + bb[2]) - Math.min(h.shape[0], bb[0]),
+             Math.max(h.shape[1] + h.shape[3], bb[1] + bb[3]) - Math.min(h.shape[1], bb[1])]
+          : [bb[0], bb[1], bb[2], bb[3]];
+      }
+    }
+    childHints.set(entId, h);
+  };
   while ((m = re.exec(clean))) {
     const [, closing, rawTag, attrText, selfClose] = m;
     const tag = rawTag.toLowerCase();
@@ -93,9 +135,16 @@ function scanElements(svg, { collectUnannotated = false } = {}) {
       // 祖先带 data-ent 的内部视觉内容不算未覆盖（ADR-0029：实体内部随意）
       unannotated.push({ tag, attrs, matrix });
     }
-    if (!selfClose) stack.push({ tag, matrix, annotated: "data-ent" in attrs || stack.some((s) => s.annotated) });
+    // 子元素线索：挂在最近的 data-ent 祖先上（keyframe 量出回填的定位用）
+    const ownerEnt = [...stack].reverse().find((s) => s.entId)?.entId;
+    if (ownerEnt && (SHAPE_TAGS.has(tag) || tag === "text")) recordHint(ownerEnt, tag, attrs, matrix);
+    if (!selfClose) stack.push({
+      tag, matrix,
+      annotated: "data-ent" in attrs || stack.some((s) => s.annotated),
+      entId: attrs["data-ent"] ?? (stack.length ? stack[stack.length - 1].entId : undefined),
+    });
   }
-  return { els, unannotated };
+  return { els, unannotated, childHints };
 }
 
 const parseJsonAttr = (value, where) => {
@@ -383,7 +432,10 @@ const aspectOf = (v) => {
  * @returns {{scene: object, timeline: object, errors: string[]}}
  */
 export function svg2scene(svgText, opts = {}) {
-  const mode = opts.mode === "storyboard" ? "storyboard" : "declarative";
+  const mode = opts.mode === "storyboard" || opts.mode === "keyframe" ? opts.mode : "declarative";
+  // keyframe 与 storyboard 共用同一套摄取规则（ADR-0036）：几何精确解析 + unannotated 收集；
+  // 差异只在**输出姿态**（meta.layout / 文字 bbox 豁免 / 起步时间轴）。
+  const geometric = mode !== "declarative";
   const sourcePath = opts.sourcePath ?? null;
   const errors = [];
   const rootAttrs = (/<svg\b((?:\s+[^>]*?)?)>/i.exec(svgText) ?? [])[1] ?? "";
@@ -396,10 +448,11 @@ export function svg2scene(svgText, opts = {}) {
     ? [viewBoxNums[2], viewBoxNums[3]]
     : null;
   const vbMin = viewBox ? [viewBoxNums[0], viewBoxNums[1]] : [0, 0];
-  if (mode === "storyboard") {
-    if (!viewBox) errors.push("storyboard: 源 SVG 缺少 viewBox（无法精确归一化）");
+  if (geometric) {
+    const label = mode;
+    if (!viewBox) errors.push(`${label}: 源 SVG 缺少 viewBox（无法精确归一化）`);
     else if (Math.abs(aspectOf(canvas) - viewBox[0] / viewBox[1]) > 1e-3) {
-      errors.push(`storyboard: viewBox ${viewBox[0]}x${viewBox[1]} 与 canvas ${canvas} 比例不一致`);
+      errors.push(`${label}: viewBox ${viewBox[0]}x${viewBox[1]} 与 canvas ${canvas} 比例不一致`);
     }
   }
 
@@ -409,7 +462,8 @@ export function svg2scene(svgText, opts = {}) {
   const regions = {};
   const geom = new Map();
 
-  const scan = scanElements(svgText, { collectUnannotated: mode === "storyboard" });
+  const scan = scanElements(svgText, { collectUnannotated: geometric });
+  const childHints = scan.childHints ?? new Map();
   for (const { tag, attrs, matrix, badTransform } of scan.els) {
     const where = `${tag}${attrs["data-ent"] ? `#${attrs["data-ent"]}` : ""}`;
 
@@ -481,12 +535,16 @@ export function svg2scene(svgText, opts = {}) {
       if (attrs["data-region"]) ent.region = attrs["data-region"];
       if (attrs["data-tags"]) ent.tags = attrs["data-tags"].split(",").map((s) => s.trim()).filter(Boolean);
       if (attrs["data-hidden"] === "true") ent.hidden = true;
+      // [ADR-0036] keyframe 强调目标：data-focus="true" → entities[].focus。
+      // 至多 1 个：多个声明取**声明序第一个**（起步轨只安排一次 emphasize，见计划 §4.2）。
+      if (attrs["data-focus"] === "true" && !entities.some((x) => x.focus === true)) ent.focus = true;
       entities.push(ent);
 
-      if (mode === "storyboard") {
+      if (geometric) {
         const where = `${tag}#${id}`;
         let bbox = null;
         let bboxSource = null;
+        let measured = false;
         let wire = null;
         if (attrs["data-bbox"] !== undefined) {
           // data-bbox 是**最终用户坐标**（含全部 transform 的结果），不再叠加矩阵
@@ -526,7 +584,7 @@ export function svg2scene(svgText, opts = {}) {
         }
         if (bbox && viewBox) bbox = [bbox[0] - vbMin[0], bbox[1] - vbMin[1], bbox[2], bbox[3]];
         if (wire && viewBox) wire = wire.map(([x, y]) => [x - vbMin[0], y - vbMin[1]]);
-        geom.set(id, { bbox, bboxSource, tag, wire });
+        geom.set(id, { bbox, bboxSource, tag, wire, measured, attrs, matrix, childHints: childHints.get(id) ?? null });
       }
     }
 
@@ -563,7 +621,7 @@ export function svg2scene(svgText, opts = {}) {
 
   const connectSubjectIds = new Set(relations.filter((r) => r.primitive === "connects" && r.subject).map((r) => r.subject));
   let sourceGeometry = null;
-  if (mode === "storyboard") {
+  if (geometric) {
     // [ADR-0032] 源覆盖率：未注解的可见图形逐条记录（装饰须 data-decor 显式豁免）。
     // 只记不报错 —— 由 fidelity 的 coverage 口径判红，导入仍成功（可先看差距再补注解）。
     const unannotated = [];
@@ -596,12 +654,60 @@ export function svg2scene(svgText, opts = {}) {
       const e = entities[i];
       const g = geom.get(e.id);
       const isConn = connectSubjectIds.has(e.id);
+      // [ADR-0036] keyframe：文字/图像缺 bbox 已量出回填（measured）；仍缺几何的非连线实体
+      // （如 g 容器带不支持的内容）照 storyboard 口径报错 —— 豁免只覆盖"能量出"的情形。
+      if (!g?.bbox && mode === "keyframe" && !isConn) {
+        // [ADR-0036 §2.2] keyframe 模式内豁免（对 ADR-0030 §2.3"文字不做近似"）：
+        // text/badge/image 缺 data-bbox 时按实体固有尺寸量出近似 bbox 回填，标 measured:true。
+        // storyboard 模式维持严格契约（缺即报错）。量出的几何用于构图评审，定稿以目检为准；
+        // fidelity 报告点名 measured:N 提示"这些是近似值"。
+        // 位置线索（确定性，依次取第一个命中的；线索已在最终用户坐标）：
+        //   ① 子形状 bbox（g 容器内的 rect 等给出真实构图位置与尺寸 —— [T-052] w/h 也取形状的）；
+        //   ② 子文字锚点（start→左缘=x；middle→左缘=x−w/2；y=基线→顶≈y−0.8h）；
+        //   ③ 都没有 → viewBox 原点（几何是起草，构图评审不过时由 Agent 改图/回填）。
+        const size = entitySize(e);
+        const hint = g?.childHints ?? null;
+        // [T-052] 子形状存在 → 整个 bbox 用形状的（位置 + 尺寸），标 bboxSource:"shape"、
+        // 不标 measured（fidelity 的 measured:N 只数纯文字量出的实体）。
+        if (hint?.shape && hint.shape[2] > 0 && hint.shape[3] > 0) {
+          let sb = hint.shape;
+          if (viewBox) sb = [sb[0] - vbMin[0], sb[1] - vbMin[1], sb[2], sb[3]];
+          entitiesGeom[e.id] = {
+            z: i,
+            bbox: sb,
+            bboxSource: "shape",
+            derived: false,
+          };
+          continue;
+        }
+        if (size.w > 0 && size.h > 0) {
+          const kx = viewBox ? viewBox[0] / canvasSize(canvas).w : 1;
+          const ky = viewBox ? viewBox[1] / canvasSize(canvas).h : 1;
+          const w = size.w * kx, h = size.h * ky;
+          let left = 0, top = 0;
+          if (hint?.text) {
+            const t = hint.text;
+            left = t.anchor === "middle" ? t.x - w / 2 : t.x;
+            top = t.y - h * 0.8;
+          }
+          let mb = [left, top, w, h];
+          if (viewBox) mb = [mb[0] - vbMin[0], mb[1] - vbMin[1], mb[2], mb[3]];
+          entitiesGeom[e.id] = {
+            z: i,
+            bbox: mb,
+            bboxSource: "measured",
+            derived: false,
+            measured: true,
+          };
+          continue;
+        }
+      }
       if (!g?.bbox && !isConn) {
         const kind = g?.tag === "text" ? "text-bbox-unresolved"
           : g?.tag === "path" ? "path-bbox-unresolved"
           : g?.tag === "g" ? "group-bbox-unresolved"
           : "bbox-unresolved";
-        errors.push(`storyboard:${e.id}: ${kind}（给 data-bbox，或把文字转成 <path>）`);
+        errors.push(`${mode}:${e.id}: ${kind}（给 data-bbox，或把文字转成 <path>）`);
         continue;
       }
       entitiesGeom[e.id] = {
@@ -609,6 +715,7 @@ export function svg2scene(svgText, opts = {}) {
         bbox: g?.bbox ?? null,
         bboxSource: g?.bboxSource ?? null,
         derived: !g?.bbox,
+        ...(g?.measured ? { measured: true } : {}),
         ...(isConn && Array.isArray(g?.wire) && g.wire.length >= 2 ? { wire: g.wire } : {}),
       };
     }
@@ -650,7 +757,7 @@ export function svg2scene(svgText, opts = {}) {
   if (!scene.meta.title) delete scene.meta.title;
   if (!scene.meta.theme) delete scene.meta.theme;
 
-  if (mode === "storyboard" && sourceGeometry) {
+  if (geometric && sourceGeometry) {
     scene.meta.source = {
       kind: "svg",
       path: sourcePath ?? undefined,
@@ -658,14 +765,34 @@ export function svg2scene(svgText, opts = {}) {
       viewBox,
       geometry: sourceGeometry,
     };
-    scene.meta.layout = {
-      mode: "storyboard",
-      fidelity: { align: 0.95, order: 1.0, centerDelta: 0.03 },
-    };
+    // [ADR-0036] keyframe：mode/seed 标记起草姿态；`seed:"keyframe"` 表示几何来自
+    // 关键帧摄取（可后续转 declarative 微调），fidelity 是**定稿期契约**而非长期契约。
+    scene.meta.layout = mode === "keyframe"
+      ? {
+          mode: "keyframe",
+          seed: "keyframe",
+          fidelity: { align: 0.95, order: 1.0, centerDelta: 0.03 },
+        }
+      : {
+          mode: "storyboard",
+          fidelity: { align: 0.95, order: 1.0, centerDelta: 0.03 },
+        };
   }
 
-  // 起步时间轴：实体按声明顺序错峰入场；连线用 draw 生长
+  // 起步时间轴：
+  //   declarative / storyboard：实体按声明顺序错峰入场；连线用 draw 生长（ADR-0029 中性起步）。
+  //   keyframe（[ADR-0036 §2.3]）：**带丰富默认动效**的分层起步轨 —— 派生即得一个
+  //   "节奏完整、可直接看"的动画，Agent 只调度时机（配音对齐/叙事顺序），不补料。
   const connectSubjects = new Set(relations.filter((r) => r.primitive === "connects" && r.subject).map((r) => r.subject));
+  const timeline = mode === "keyframe"
+    ? keyframeTimeline(entities, relations, connectSubjects)
+    : neutralTimeline(entities, connectSubjects);
+
+  return { scene, timeline, errors };
+}
+
+/** 中性起步轨（declarative / storyboard，ADR-0029 行为逐字节不变）。 */
+function neutralTimeline(entities, connectSubjects) {
   const tracks = [];
   let t = 0;
   for (const e of entities) {
@@ -675,9 +802,130 @@ export function svg2scene(svgText, opts = {}) {
       : { subject: e.id, action: "enter", start: Number(t.toFixed(2)), duration: 0.5 });
     t += step;
   }
-  const timeline = { version: "0.1", duration: Number(Math.max(1, t + 0.6).toFixed(2)), fps: 60, loop: false, tracks };
+  return { version: "0.1", duration: Number(Math.max(1, t + 0.6).toFixed(2)), fps: 60, loop: false, tracks };
+}
 
-  return { scene, timeline, errors };
+/**
+ * [ADR-0036 §2.3] keyframe 起步轨（ui 裁定 ①：派生即带丰富默认动效）。
+ *
+ *   title            enter from:above  t=0.0 · duration 0.6
+ *   锚点实体*        enter from:scale  t=0.4 起，stagger 0.3
+ *   其余实体         enter from:below  拓扑序（被依赖者先入场），stagger 0.25
+ *   connects         draw              两端实体入场完成后 +0.3，duration 0.9
+ *   强调实体**       emphasize pulse   全部入场后 +0.5
+ *
+ *   *锚点 = 无 incoming 关系的实体（relative_to/inside/… 的 target 不算 incoming）。
+ *   **强调 = 源 SVG 里 data-focus="true" 的至多 1 个实体；未声明则不加 emphasize。
+ *   硬不变量：结束态 = 构图（enter/draw/emphasize 终态中性，`fidelity --final` 强制）；
+ *   enter 前不可见（opacity 0 起点，compileTimeline 的 hasEnter 语义）。
+ *   拓扑序确定：同一层级按实体声明顺序（不引入任何随机性，AGENTS.md §2.4）。
+ */
+function keyframeTimeline(entities, relations, connectSubjects) {
+  const ENTER_DUR = 0.5;
+  const TITLE_DUR = 0.6;
+  const DRAW_DUR = 0.9;
+  const ANCHOR_START = 0.4;
+  const ANCHOR_STAGGER = 0.3;
+  const BODY_STAGGER = 0.25;
+
+  // 关系图：subject → [targets]（有向：subject 依赖 target，被依赖者先入场）。
+  // 锚点 = 纯"被依赖者"：从不出现在任何（非 connects）关系的 subject 位上，
+  // 也不是 connects 主体（后者走 draw，不 enter）与 title。
+  const subjectIds = new Set(
+    relations.filter((r) => r.primitive !== "connects" && typeof r.subject === "string").map((r) => r.subject),
+  );
+
+  const idOf = (e) => e.id;
+  const declared = entities.map(idOf);
+  const isTitle = (e) => e.id === "title" || (e.tags ?? []).includes("heading");
+  // 声明了 data-focus="true" 的强调目标（至多 1 个，取声明序第一个）
+  let focusId = null;
+  for (const e of entities) {
+    if (e.focus === true) { focusId = e.id; break; }
+  }
+
+  const titleIds = entities.filter(isTitle).map(idOf);
+  // 拓扑分层（Kahn 分层；同层按声明顺序）：
+  //   依赖边 subject → target（subject 依赖 target）。target 在前、subject 在后。
+  const deps = new Map(declared.map((id) => [id, new Set()])); // id → 它依赖的实体
+  const rdeps = new Map(declared.map((id) => [id, new Set()])); // id → 依赖它的实体
+  const addEdge = (a, b) => { // a 依赖 b（b 先入场）
+    if (a === b || !deps.has(a) || !deps.has(b)) return;
+    deps.get(a).add(b);
+    rdeps.get(b).add(a);
+  };
+  for (const r of relations) {
+    if (r.primitive === "connects") continue; // 连线不入拓扑（draw 单独调度）
+    const subj = r.subject;
+    const targets = [];
+    if (typeof r.target === "string") targets.push(r.target);
+    for (const s of Array.isArray(r.subjects) ? r.subjects : []) {
+      // distributed 等多主体：链式相邻者互为前后（首者被依赖）
+    }
+    if (subj && targets.length) for (const tg of targets) addEdge(subj, tg);
+  }
+  // Kahn：无依赖者入队（保持声明序）；循环依赖兜底 → 按声明序补齐（确定性）
+  const layer = [];
+  const placed = new Set();
+  let frontier = declared.filter((id) => deps.get(id).size === 0 && !placed.has(id));
+  while (frontier.length) {
+    layer.push(frontier.slice());
+    for (const id of frontier) placed.add(id);
+    const next = [];
+    for (const id of frontier) {
+      for (const dep of [...rdeps.get(id)].sort((a, b) => declared.indexOf(a) - declared.indexOf(b))) {
+        const d = deps.get(dep);
+        d.delete(id);
+        if (d.size === 0 && !placed.has(dep)) next.push(dep);
+      }
+    }
+    frontier = next;
+  }
+  for (const id of declared) if (!placed.has(id)) layer.push([id]); // 循环依赖兜底
+
+  const flat = layer.flat();
+  // 分层：title → 锚点（纯被依赖者）→ 其余（在拓扑序中依赖了别人的实体）。
+  // connects 主体（w1/w2 等）不 enter，只 draw —— 排除在两波之外。
+  const anchors = flat.filter((id) => !subjectIds.has(id) && !titleIds.includes(id) && !connectSubjects.has(id));
+  const body = flat.filter((id) => subjectIds.has(id) && !titleIds.includes(id) && !connectSubjects.has(id));
+
+  const tracks = [];
+  // ① title：t=0.0 从上方入场
+  for (const id of titleIds) {
+    tracks.push({ subject: id, action: "enter", start: 0, duration: TITLE_DUR, params: { from: "above" } });
+  }
+  // ② 锚点实体：from:scale stagger 0.3
+  anchors.forEach((id, i) => {
+    tracks.push({ subject: id, action: "enter", start: Number((ANCHOR_START + i * ANCHOR_STAGGER).toFixed(2)), duration: ENTER_DUR, params: { from: "scale" } });
+  });
+  // ③ 其余实体：拓扑序 from:below stagger 0.25（紧跟锚点之后）
+  const bodyStart = ANCHOR_START + Math.max(0, anchors.length) * ANCHOR_STAGGER;
+  const enterEnd = (id) => {
+    const tr = tracks.find((x) => x.subject === id);
+    return tr ? tr.start + tr.duration : 0;
+  };
+  body.forEach((id, i) => {
+    tracks.push({ subject: id, action: "enter", start: Number((bodyStart + i * BODY_STAGGER).toFixed(2)), duration: ENTER_DUR, params: { from: "below" } });
+  });
+  // ④ connects：两端实体入场完成后 +0.3，duration 0.9（端点缺失时用全体入场完成时刻兜底）
+  const allEnterEnd = tracks.reduce((mx, tr) => Math.max(mx, tr.start + tr.duration), 0);
+  for (const rel of relations) {
+    if (rel.primitive !== "connects" || !rel.subject || !connectSubjects.has(rel.subject)) continue;
+    const ends = ["from", "to"].map((k) => {
+      const v = rel.params?.[k];
+      const id = typeof v === "string" ? v.split(":")[0] : "";
+      return enterEnd(id);
+    }).filter((v) => v > 0);
+    const t0 = (ends.length ? Math.max(...ends) : allEnterEnd) + 0.3;
+    tracks.push({ subject: rel.subject, action: "draw", start: Number(t0.toFixed(2)), duration: DRAW_DUR, params: { from: 0, to: 1 } });
+  }
+  // ⑤ 强调：全部入场后 +0.5（data-focus="true" 的至多 1 个；未声明不加）
+  const finalEnter = tracks.reduce((mx, tr) => Math.max(mx, tr.start + tr.duration), 0);
+  if (focusId) {
+    tracks.push({ subject: focusId, action: "emphasize", start: Number((finalEnter + 0.5).toFixed(2)), duration: 0.5, params: { kind: "pulse" } });
+  }
+  const duration = Number(Math.max(1, finalEnter + (focusId ? 1.0 : 0.6)).toFixed(2));
+  return { version: "0.1", duration, fps: 60, loop: false, tracks };
 }
 
 /* ------------------------------------------------------------------ */
@@ -688,8 +936,8 @@ function main(argv) {
   const args = argv.slice(2);
   const modeIdx = args.indexOf("--mode");
   const mode = modeIdx >= 0 ? args[modeIdx + 1] : "declarative";
-  if (!["declarative", "storyboard"].includes(mode)) {
-    console.error(`未知 --mode ${mode}（declarative | storyboard）`);
+  if (!["declarative", "storyboard", "keyframe"].includes(mode)) {
+    console.error(`未知 --mode ${mode}（declarative | storyboard | keyframe）`);
     process.exit(2);
   }
   const check = args.includes("--check");
@@ -698,7 +946,7 @@ function main(argv) {
   const outIdx = args.indexOf("--out");
   const out = outIdx >= 0 ? args[outIdx + 1] : null;
   if (!input) {
-    console.error("用法：node packages/cli/bin/svg2scene.mjs <input.svg> [--out <dir>] [--mode declarative|storyboard] [--check] [--force]");
+    console.error("用法：node packages/cli/bin/svg2scene.mjs <input.svg> [--out <dir>] [--mode declarative|storyboard|keyframe] [--check] [--force]");
     process.exit(2);
   }
   const src = resolve(input);
@@ -719,7 +967,7 @@ function main(argv) {
     let old;
     try { old = JSON.parse(readFileSync(scenePath, "utf8")); } catch (e) { console.error(`svg2scene CHECK：${scenePath} 不是合法 JSON`); process.exit(2); }
     const got = old?.meta?.source?.sha256;
-    if (!got) { console.error("svg2scene CHECK：scene 没有 meta.source.sha256（不是 storyboard 导入）"); process.exit(2); }
+    if (!got) { console.error("svg2scene CHECK：scene 没有 meta.source.sha256（不是 storyboard/keyframe 导入）"); process.exit(2); }
     const sha = createHash("sha256").update(svgText).digest("hex");
     if (got !== sha) {
       console.error(`svg2scene CHECK FAIL：source drift（scene ${got.slice(0, 12)} ≠ svg ${sha.slice(0, 12)}）`);
@@ -732,13 +980,15 @@ function main(argv) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "scene.json"), JSON.stringify(scene, null, 2) + "\n", "utf8");
   writeFileSync(join(dir, "timeline.json"), JSON.stringify(timeline, null, 2) + "\n", "utf8");
-  if (mode === "storyboard") {
+  if (mode === "storyboard" || mode === "keyframe") {
     writeFileSync(join(dir, "source.geometry.json"), JSON.stringify(scene.meta.source.geometry, null, 2) + "\n", "utf8");
   }
-  const bboxCount = mode === "storyboard"
-    ? Object.values(scene.meta.source.geometry.entities).filter((g) => g.bbox).length
-    : 0;
-  console.log(`svg2scene OK ${scene.entities.length}e ${scene.relations.length}r${mode === "storyboard" ? ` · bbox ${bboxCount}e` : ""} · ${mode} → ${dir}`);
+  const geoms = Object.values(scene.meta.source.geometry.entities);
+  const bboxCount = geoms.filter((g) => g.bbox).length;
+  const measuredCount = geoms.filter((g) => g.measured === true).length;
+  const bboxPart = mode === "declarative" ? "" : ` · bbox ${bboxCount}e`;
+  const measuredPart = mode === "keyframe" && measuredCount > 0 ? ` · measured ${measuredCount}e` : "";
+  console.log(`svg2scene OK ${scene.entities.length}e ${scene.relations.length}r${bboxPart}${measuredPart} · ${mode} → ${dir}`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename)) main(process.argv);
