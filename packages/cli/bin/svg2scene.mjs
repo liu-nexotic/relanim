@@ -530,6 +530,7 @@ export function svg2scene(svgText, opts = {}) {
         };
       }
       if (attrs["data-tag"]) content = { ...content, tag: attrs["data-tag"] };
+      if (attrs["data-icon"]) content = { ...content, icon: attrs["data-icon"] };
       if (attrs["data-tone"]) content = { ...content, tone: attrs["data-tone"] };
       if (attrs["data-src"]) content = { ...content, src: attrs["data-src"] };
       if (attrs["data-orientation"]) content = { ...content, orientation: attrs["data-orientation"] };

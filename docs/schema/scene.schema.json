@@ -1093,6 +1093,10 @@
         "tag": {
           "type": "string"
         },
+        "icon": {
+          "type": "string",
+          "minLength": 1
+        },
         "tone": {
           "$ref": "#/$defs/colorToken",
           "default": "muted"

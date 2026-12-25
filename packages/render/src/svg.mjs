@@ -394,6 +394,13 @@ function body(ent, state, theme, fill, t = 0) {
         const headerBg = blend(surf, accent, isLight ? 0.09 : 0.22);
         const dividerColor = blend(surf, accent, isLight ? 0.18 : 0.34);
         const titleColor = isLight ? blend(accent, "#0f172a", 0.32) : "#f8fafc";
+        const isLeft = ent.font.explicitAlign === "left";
+        const padX = 20;
+        const iconName = ent.content.icon;
+        const hasIcon = Boolean(iconName && ICON_PATHS[iconName]);
+        const iconSize = Math.min(26, Math.max(18, Math.round(ent.font.size * 0.95)));
+        const titleX = isLeft ? (hasIcon ? padX + iconSize + 10 : padX) : w / 2;
+        const titleAnchor = isLeft ? "start" : "middle";
         const kids = [
           el("rect", {
             x: "0", y: "0", width: W(w), height: W(h), rx: W(rx), ry: W(rx),
@@ -403,24 +410,45 @@ function body(ent, state, theme, fill, t = 0) {
           el("path", { d: topRoundedPath(w, headerH, rx), fill: headerBg }),
           el("path", { d: topRoundedPath(w, Math.min(4, headerH), rx), fill: accent }),
           el("line", { x1: "0", y1: W(headerH), x2: W(w), y2: W(headerH), stroke: dividerColor, "stroke-width": "1" }),
-          el("text", {
-            x: W(w / 2), y: W(headerH / 2 + 1), "dominant-baseline": "central", "text-anchor": "middle",
-            "font-family": theme.fontFamily, "font-size": W(ent.font.size), "font-weight": String(Math.max(ent.font.weight, 700)),
-            fill: titleColor,
-          }, { text: revealText(ent.content.text ?? "", state.text_reveal) }),
         ];
+        if (hasIcon) {
+          const icx = isLeft ? padX + iconSize / 2 : padX + iconSize / 2;
+          const icy = headerH / 2 + 1;
+          kids.push(renderIconGlyph(iconName, icx, icy, iconSize, accent));
+        }
+        kids.push(el("text", {
+          x: W(titleX), y: W(headerH / 2 + 1), "dominant-baseline": "central", "text-anchor": titleAnchor,
+          "font-family": theme.fontFamily, "font-size": W(ent.font.size), "font-weight": String(Math.max(ent.font.weight, 700)),
+          fill: titleColor,
+        }, { text: revealText(ent.content.text ?? "", state.text_reveal) }));
         if (extras.length > 0) {
           const subFs = Math.max(14, Math.round(ent.font.size * 0.62));
           const fgColor = resolveColor("fg", theme);
           const subColor = resolveColor("muted", theme);
+          const rowX = isLeft ? padX : w / 2;
+          const rowAnchor = isLeft ? "start" : "middle";
           extras.forEach((line, idx) => {
             const ly = headerH + 24 + subFs * 0.5 + idx * (subFs * 1.48);
             const isLead = idx === 0 && Boolean(ent.content.subtitle);
-            kids.push(el("text", {
-              x: W(w / 2), y: W(ly), "dominant-baseline": "central", "text-anchor": "middle",
-              "font-family": theme.fontFamily, "font-size": W(subFs), "font-weight": isLead ? "600" : "400",
-              fill: isLead ? fgColor : subColor,
-            }, { text: state.text_reveal >= 0.5 ? line : "" }));
+            const shown = state.text_reveal >= 0.5 ? line : "";
+            const kv = isLeft && !isLead ? shown.match(/^([^：:]+[：:])\s*(.+)$/) : null;
+            if (kv) {
+              kids.push(el("text", {
+                x: W(rowX), y: W(ly), "dominant-baseline": "central", "text-anchor": rowAnchor,
+                "font-family": theme.fontFamily, "font-size": W(subFs),
+              }, {
+                children: [
+                  el("tspan", { fill: subColor, "font-weight": "400" }, { text: `${kv[1]} ` }),
+                  el("tspan", { fill: fgColor, "font-weight": "600" }, { text: kv[2] }),
+                ],
+              }));
+            } else {
+              kids.push(el("text", {
+                x: W(rowX), y: W(ly), "dominant-baseline": "central", "text-anchor": rowAnchor,
+                "font-family": theme.fontFamily, "font-size": W(subFs), "font-weight": isLead ? "600" : "400",
+                fill: isLead ? fgColor : subColor,
+              }, { text: shown }));
+            }
           });
         }
         if (ent.content.tag) kids.push(cornerTag(ent.content.tag, w, accent, theme));
@@ -589,27 +617,11 @@ function body(ent, state, theme, fill, t = 0) {
     case "icon": {
       const r = Math.min(w, h) / 2;
       const circleEl = el("circle", { cx: W(w / 2), cy: W(h / 2), r: W(r), fill });
-      const iconPath = ICON_PATHS[ent.content.name];
-      if (!iconPath) return circleEl;
-      const glyphColor = onPaint(fill, "fg", theme);
-      const scale = (r * 1.15) / 24;
-      const ox = w / 2 - 12 * scale;
-      const oy = h / 2 - 12 * scale;
+      if (!ICON_PATHS[ent.content.name]) return circleEl;
       return el("g", {}, {
         children: [
           circleEl,
-          el("g", { transform: `translate(${W(ox)} ${W(oy)}) scale(${W(scale)})` }, {
-            children: [
-              el("path", {
-                d: iconPath,
-                fill: "none",
-                stroke: glyphColor,
-                "stroke-width": "2",
-                "stroke-linecap": "round",
-                "stroke-linejoin": "round",
-              }),
-            ],
-          }),
+          renderIconGlyph(ent.content.name, w / 2, h / 2, r * 1.15, onPaint(fill, "fg", theme)),
         ],
       });
     }
@@ -710,20 +722,61 @@ export function entityElement(ent, state, theme, t = 0) {
 /* 整帧                                                               */
 /* ------------------------------------------------------------------ */
 
-/** 内置矢量图标路径（24×24 viewBox） */
+/** 内置矢量图标路径（24×24 viewBox，32 项工程/网络/UI 常用图标） */
 const ICON_PATHS = {
   star: "M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z",
   check: "M20 6L9 17l-5-5",
+  x: "M18 6L6 18M6 6l12 12",
   bolt: "M13 2L3 14h9l-1 8 10-12h-9l1-8z",
   cpu: "M9 3v2m6-2v2M9 19v2m6-2v2M3 9h2m-2 6h2m14-6h2m-2 6h2M7 5h10a2 2 0 012 2v10a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2zm2 4h6v6H9V9z",
   chip: "M9 3v2m6-2v2M9 19v2m6-2v2M3 9h2m-2 6h2m14-6h2m-2 6h2M7 5h10a2 2 0 012 2v10a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2zm2 4h6v6H9V9z",
+  memory: "M6 4h12v16H6V4zm-2 4h2m-2 4h2m-2 4h2m12-8h2m-2 4h2m-2 4h2M9 8h6v8H9V8z",
+  storage: "M4 6h16v4H4V6zm0 8h16v4H4v-4zm3-6h.01M7 16h.01",
+  database: "M12 3c4.97 0 9 1.34 9 3s-4.03 3-9 3-9-1.34-9-3 4.03-3 9-3zm9 6c0 1.66-4.03 3-9 3s-9-1.34-9-3m18 6c0 1.66-4.03 3-9 3s-9-1.34-9-3v-6m18 0v6",
   shield: "M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z",
   lock: "M5 11h14v10H5V11zm3 0V7a4 4 0 018 0v4",
+  key: "M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4",
   network: "M12 5a2 2 0 100-4 2 2 0 000 4zm-7 14a2 2 0 100-4 2 2 0 000 4zm14 0a2 2 0 100-4 2 2 0 000 4zM12 5v6m0 0l-6 4m6-4l6 4",
+  router: "M3 14h18v5H3v-5zm4 2.5h.01M11 16.5h.01M17 16.5h.01M7 14V9m10 5V9M12 14V6",
+  switch: "M4 6h16v12H4V6zm3 4h4m-4 4h4m4-4h2m-2 4h2",
   server: "M4 5h16v5H4V5zm0 9h16v5H4v-5zm3-6.5h.01M7 16.5h.01",
   port: "M4 7h16v10H4V7zm4 4v2m4-2v2m4-2v2",
   wifi: "M5 12.55a11 11 0 0114.08 0M8.53 16.11a6 6 0 016.95 0M12 20h.01",
+  antenna: "M12 12v9m0-9l-4-4m4 4l4-4M5 5a9.9 9.9 0 0114 0M8 8a5.6 5.6 0 018 0",
+  cable: "M4 12h6m4 0h6M10 9h4v6h-4V9z",
+  fiber: "M3 12c4-6 8 6 12 0s4 0 6 0",
+  cloud: "M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z",
+  globe: "M12 2a10 10 0 100 20 10 10 0 000-20zm-9.5 10h19M12 2a15 15 0 014 10 15 15 0 01-4 10 15 15 0 01-4-10 15 15 0 014-10z",
+  terminal: "M4 17l6-6-6-6m8 14h8",
+  code: "M16 18l6-6-6-6M8 6l-6 6 6 6",
+  layers: "M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5",
+  gauge: "M12 14l4-4M3.34 19a10 10 0 1117.32 0",
+  activity: "M22 12h-4l-3 9L9 3l-3 9H2",
+  clock: "M12 2a10 10 0 100 20 10 10 0 000-20zm0 5v5l4 2",
+  eye: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zm11-3a3 3 0 100 6 3 3 0 000-6z",
+  alert: "M12 2a10 10 0 100 20 10 10 0 000-20zm0 6v5m0 4h.01",
+  settings: "M12 15a3 3 0 100-6 3 3 0 000 6zm7.4-2.5a1 1 0 00.2 1.1l.1.1a2 2 0 01-2.8 2.8l-.1-.1a1 1 0 00-1.1-.2 1 1 0 00-.6.9V18a2 2 0 01-4 0v-.1a1 1 0 00-.7-.9 1 1 0 00-1.1.2l-.1.1a2 2 0 01-2.8-2.8l.1-.1a1 1 0 00.2-1.1 1 1 0 00-.9-.6H6a2 2 0 010-4h.1a1 1 0 00.9-.7 1 1 0 00-.2-1.1l-.1-.1a2 2 0 012.8-2.8l.1.1a1 1 0 001.1.2H11a1 1 0 00.6-.9V6a2 2 0 014 0v.1a1 1 0 00.6.9 1 1 0 001.1-.2l.1-.1a2 2 0 012.8 2.8l-.1.1a1 1 0 00-.2 1.1V11a1 1 0 00.9.6H18a2 2 0 010 4h-.1a1 1 0 00-.5.9z",
 };
+
+function renderIconGlyph(name, cx, cy, boxSize, color) {
+  const iconPath = ICON_PATHS[name];
+  if (!iconPath) return null;
+  const scale = boxSize / 24;
+  const ox = cx - 12 * scale;
+  const oy = cy - 12 * scale;
+  return el("g", { transform: `translate(${W(ox)} ${W(oy)}) scale(${W(scale)})` }, {
+    children: [
+      el("path", {
+        d: iconPath,
+        fill: "none",
+        stroke: color,
+        "stroke-width": "2",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round",
+      }),
+    ],
+  });
+}
 
 function defs(theme) {
   const light = luminance(resolveColor("bg", theme)) > 0.5;

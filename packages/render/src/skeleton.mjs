@@ -50,6 +50,7 @@ export function skeleton(scene, layout, theme) {
       content: {
         text: content.text ?? null,
         name: content.name ?? null,
+        icon: content.icon ?? null,
         subtitle: content.subtitle ?? null,
         lines: Array.isArray(content.lines) ? content.lines : null,
         tag: content.tag ?? null,
@@ -77,6 +78,7 @@ export function skeleton(scene, layout, theme) {
         weight: theme.weight[style.weight] ?? theme.weight[DEFAULTS.style.weight],
         anchor: style.align === "center" ? "middle" : style.align === "right" ? "end" : "start",
         align: style.align ?? DEFAULTS.style.align,
+        explicitAlign: style.align ?? null,
       },
       radius: radiusVal,
       elevation: theme.elevation[style.elevation] ?? theme.elevation[DEFAULTS.style.elevation],

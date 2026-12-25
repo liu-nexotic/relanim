@@ -242,6 +242,8 @@ const count = (s, re) => (s.match(re) ?? []).length;
   const el = tag(g, /<circle\b[^>]*>/);
   check("icon", "圆心/半径 + fill", el.includes(`cx="${r2(b.w / 2)}" cy="${r2(b.h / 2)}" r="${r2(Math.min(b.w, b.h) / 2)}"`) && el.includes(`fill="#fbbf24"`), el);
   check("icon", "内置图标名渲染出矢量 <path>", g.includes("<path "), g);
+  const rt = make([{ id: "rt", type: "icon", content: { name: "router" }, style: { fill: "primary" } }], [onMid("rt")]);
+  check("icon", "扩展图标名 router 渲染出矢量 <path>", segOf(rt.at(0), "rt").includes("<path "), "router");
 }
 
 /* 9. badge —— 复合：胶囊 rect + 正文（onPaint） ② 只有 stroke ← T-029b 靶心 */
@@ -295,6 +297,17 @@ const count = (s, re) => (s.match(re) ?? []).length;
   check("badge", "T-053 bold lg MT7988A 估宽充足 (>150px 且大于 regular)",
     boldBadge.boxes.b_bold.w > 150 && boldBadge.boxes.b_bold.w > regBadge.boxes.b_reg.w,
     `bold=${r2(boldBadge.boxes.b_bold.w)} regular=${r2(regBadge.boxes.b_reg.w)}`);
+
+  // [阶段C] card 变体内嵌 icon + 左对齐 Key-Value 排版
+  const kvCard = make([{
+    id: "kvc", type: "badge",
+    content: { text: "CPU", icon: "cpu", lines: ["主频: 1.8 GHz"] },
+    style: { variant: "card", align: "left", radius: "md" },
+  }], [onMid("kvc")]);
+  const gKv = segOf(kvCard.at(0), "kvc");
+  check("badge", "阶段C card 内嵌 icon + 左对齐 Key-Value <tspan>",
+    gKv.includes("<path ") && gKv.includes('text-anchor="start"') && gKv.includes("<tspan") && gKv.includes(">1.8 GHz</tspan>"),
+    "icon + start + tspan");
 }
 
 /* 10. progress —— 复合：底槽 + 进度条，宽度**由时间轴驱动**（draw 动作） */
