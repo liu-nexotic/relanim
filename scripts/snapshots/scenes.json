@@ -12,7 +12,7 @@
     {
       "id": "demo/bench-01",
       "source": "demos/**",
-      "digest": "4ecc74a174f205970a2ea4bdcbe603ecc853591198abd71cabbfb72d3149fc89",
+      "digest": "5f9a8a6dff05639bcc3d0b2bca270dbd2b9cfcdccb56d46e2e9798df03b59f80",
       "status": "ok",
       "entities": 4,
       "duration": 3.2,
@@ -23,7 +23,7 @@
     {
       "id": "demo/bench-02",
       "source": "demos/**",
-      "digest": "c45830a447c43da2a68ae6e698373f245cf42ee0cc6b83914cfba93ea3422036",
+      "digest": "adcc7a9b5b622e9f800406d573ddba909a689578539bb4d18ba535c81d838f73",
       "status": "ok",
       "entities": 9,
       "duration": 2.6,
@@ -34,7 +34,7 @@
     {
       "id": "demo/bench-03",
       "source": "demos/**",
-      "digest": "47892bc0090182ceee0d8de7a654e29aab3940216b03805b78198a67163ebb7e",
+      "digest": "a21c5fe0305f670bdf62c962711ae19eb11f9ba2449a39607d2329dc2e9f618f",
       "status": "relaxed",
       "entities": 11,
       "duration": 3,
@@ -45,7 +45,7 @@
     {
       "id": "skill/01-relations",
       "source": "skill/demos/**",
-      "digest": "7904e1c9ddc83024d396ab70fa599c7d70cd84096bfb667551fef0ed9b50593f",
+      "digest": "aaa0fe86154406f0708c1a87e6009026ba0f30718006b1914a9ad0004a346bd1",
       "status": "ok",
       "entities": 4,
       "duration": 2.8,
@@ -56,7 +56,7 @@
     {
       "id": "skill/02-actions",
       "source": "skill/demos/**",
-      "digest": "0d6c15c46633b6ed0a6a374db3221a987018d880395d5b94c2a60a273634649d",
+      "digest": "727165130f602ba9755e7f8e62b74ef9a89177b5fc28b42612df8012da6aa0b1",
       "status": "ok",
       "entities": 4,
       "duration": 4,
@@ -67,7 +67,7 @@
     {
       "id": "skill/03-checks",
       "source": "skill/demos/**",
-      "digest": "1dcfb68daa3ae0bce20d87e8af021ee73faccfd560704400be7fc823927edfbc",
+      "digest": "c2c316c69481641c5fb7511c35e2a54801583e3eef9f5fdf454dec306146cca1",
       "status": "ok",
       "entities": 4,
       "duration": 2.4,
@@ -78,7 +78,7 @@
     {
       "id": "skill/04-regions",
       "source": "skill/demos/**",
-      "digest": "31d96bdf57b76f837193a1f69a34ee7bbeb4d0087549da2607568d687e8dbb88",
+      "digest": "d0c3a135c292484055278c67ddd65787e4d6a3f067b20846840f2a9fcf7fe315",
       "status": "ok",
       "entities": 8,
       "duration": 3,
@@ -89,7 +89,7 @@
     {
       "id": "skill/05-themes",
       "source": "skill/demos/**",
-      "digest": "7904e1c9ddc83024d396ab70fa599c7d70cd84096bfb667551fef0ed9b50593f",
+      "digest": "aaa0fe86154406f0708c1a87e6009026ba0f30718006b1914a9ad0004a346bd1",
       "status": "ok",
       "entities": 4,
       "duration": 2.8,
@@ -100,7 +100,7 @@
     {
       "id": "template/stack",
       "source": "skill/assets/templates/**",
-      "digest": "f9862cfdb1cf32f8c67975d5c2b2b74a308f07e9cfd0f621dc3a7c09f0796068",
+      "digest": "de94c5af7268dbbd8e071c12ac4969d2c27f105c8ea41f2276c9fa8af05983f6",
       "status": "ok",
       "entities": 4,
       "duration": 3.2,
@@ -111,7 +111,7 @@
     {
       "id": "template/compare",
       "source": "skill/assets/templates/**",
-      "digest": "121580b37a357231078389aa2cbbd476c94bcf88d49e9a6b283cd57c0c35f0fb",
+      "digest": "7aa6fad31e9b33159615a19c57f3c478cf77a37d89fbf402f38c891c87af1c3f",
       "status": "ok",
       "entities": 5,
       "duration": 3,
@@ -122,7 +122,7 @@
     {
       "id": "template/flow",
       "source": "skill/assets/templates/**",
-      "digest": "4a8493ed94d0825d455607c2c6ebd4a531470627fe1c803e7d6d24279bfbe1a0",
+      "digest": "baee4d86c5108d110403b36124acc18827fdab27bd8ee505ea0f026f2c0eff3c",
       "status": "ok",
       "entities": 6,
       "duration": 3.6,
@@ -133,7 +133,7 @@
     {
       "id": "template/stat",
       "source": "skill/assets/templates/**",
-      "digest": "bd507c17471b1ab4bda73c81b4f64d058781ea0ebf7ee37ed693262797fb2b51",
+      "digest": "8014164a160f462e6e012d105d85e246c306f735390d354656b7727cd796b43b",
       "status": "ok",
       "entities": 4,
       "duration": 3,
@@ -144,7 +144,7 @@
     {
       "id": "theme/paper-light",
       "source": "程序化：主题矩阵",
-      "digest": "15efc0ccd8809c813a03b8e96c7b15f86b8ffb1ea073f373223a4a01c9c378a4",
+      "digest": "24a72a9546405bd6e7b869562c393feaa3e38c116f0769d4a568ca6d435a0984",
       "status": "ok",
       "entities": 5,
       "duration": 3,
@@ -155,7 +155,7 @@
     {
       "id": "theme/neon-night",
       "source": "程序化：主题矩阵",
-      "digest": "3cc6f07d5ecc04f4318bd7ceb36351019a0313c9924f17027fe12ba5144cfce6",
+      "digest": "216156775fe6e293f0db064a6fb76efbb172cd9c39cb8a92993212af66fbe33d",
       "status": "ok",
       "entities": 5,
       "duration": 3,
@@ -166,7 +166,7 @@
     {
       "id": "theme/mono-print",
       "source": "程序化：主题矩阵",
-      "digest": "7d81fb783cb102d3f3b277c4bab644758bae4ba9a40c41d21f91e7b4eb10b40a",
+      "digest": "32889b4f63566ce20e2921c0bc3f0518e0de4c76de8daf8ecc282ca3a4c951b9",
       "status": "ok",
       "entities": 5,
       "duration": 3,
@@ -177,7 +177,7 @@
     {
       "id": "primitive/relative_to",
       "source": "程序化：原语矩阵",
-      "digest": "204ba58c65b0fb4056e94e8c6a8fe8dbf03267c4427993e907da902c9b8fe9ec",
+      "digest": "c6ea46c1d425d0964b63fc982fa9883cd7d2533219338f88f6b39a2b3d30633b",
       "status": "ok",
       "entities": 6,
       "duration": 2,
@@ -188,7 +188,7 @@
     {
       "id": "primitive/inside",
       "source": "程序化：原语矩阵",
-      "digest": "6c878a27f8b9f3f26e40139db8167b572122c7a197a8ebea8c4b91e18d1625ef",
+      "digest": "4057ba469adc3ab28f2baf46052ddb59c69eb8d514ce17e7525c24963d20c375",
       "status": "ok",
       "entities": 6,
       "duration": 2,
@@ -199,7 +199,7 @@
     {
       "id": "primitive/centered",
       "source": "程序化：原语矩阵",
-      "digest": "a079dfe5b36916a4950c18164e07945bce2c017d1e95437ce8000166b0ec054c",
+      "digest": "bb6a16a2951ca55a360465fe1f4a371e547da221cb7c5be8773ccc05c67d1c47",
       "status": "ok",
       "entities": 6,
       "duration": 2,
@@ -210,7 +210,7 @@
     {
       "id": "primitive/aligned",
       "source": "程序化：原语矩阵",
-      "digest": "a9d39fd325a6d620c45238e74ea14e96f29bb681d5d9ec10446d02220b656f42",
+      "digest": "e29135b7fd553ba94ce523f29069ba5ae95bac8653a0f6749856366481c84634",
       "status": "ok",
       "entities": 6,
       "duration": 2,
@@ -221,7 +221,7 @@
     {
       "id": "primitive/distributed",
       "source": "程序化：原语矩阵",
-      "digest": "7b55f976db6b8e0cf53b7ddcd34fba0b907b66de368643d0072c7b35055257ed",
+      "digest": "34cca0d464cea92caa45f006019595429d8f4c09b9f1f33365dedc292f573a5a",
       "status": "ok",
       "entities": 6,
       "duration": 2,
@@ -232,7 +232,7 @@
     {
       "id": "primitive/overlaps",
       "source": "程序化：原语矩阵",
-      "digest": "54292875fd1b362678e8c8ba73fb1dff81833172315d12e2c2d92066f9b79dbf",
+      "digest": "a591461801f3381ba8339196b9f92832c3bd6557ffdf0706631d49c00d67232f",
       "status": "ok",
       "entities": 6,
       "duration": 2,
@@ -243,7 +243,7 @@
     {
       "id": "primitive/sized_like",
       "source": "程序化：原语矩阵",
-      "digest": "5859464252d02f258511396651f21b9d5868629a1f9626639d3d52898d874e9d",
+      "digest": "65752a6f4b09266931ba1dd6d063583c77e1466833b9a1762831025ff854d264",
       "status": "ok",
       "entities": 6,
       "duration": 2,
@@ -254,7 +254,7 @@
     {
       "id": "primitive/radial",
       "source": "程序化：原语矩阵",
-      "digest": "62f5923c0b365ecfc0573806d2d6206f15484122c13f2f2d4ddb8b63819f9b20",
+      "digest": "d3d45e052e6ef4d2cb717b812ac446d9af3633422be298dd9c872d63fc4d96a0",
       "status": "ok",
       "entities": 6,
       "duration": 2,
@@ -265,7 +265,7 @@
     {
       "id": "primitive/on_path",
       "source": "程序化：原语矩阵",
-      "digest": "4dd50b69609a2f1c80c3ca3b444987ae7723a5c66813ee9e85a7c55dc07fc5a8",
+      "digest": "130e653a119e755ddf8c3192d964e7fecc9d7314e1ff5305653036d7478dcd7f",
       "status": "ok",
       "entities": 6,
       "duration": 2,
@@ -276,7 +276,7 @@
     {
       "id": "action/enter",
       "source": "程序化：动作矩阵",
-      "digest": "c7e99e3e5b2204c4726561769d459ba97575f630ccf28dbf0534870ecb0e7855",
+      "digest": "97272d6c3914a303b703afb26a8d880d0cfffaa1d64d0240ac13c1ad0f26ae02",
       "status": "ok",
       "entities": 4,
       "duration": 2,
@@ -287,7 +287,7 @@
     {
       "id": "action/exit",
       "source": "程序化：动作矩阵",
-      "digest": "397d8ad060a433a6ad7bfdad048604dd506927361eb74db93e3f1211ba54132d",
+      "digest": "411d34104a05aed4ea0712136fac3d7f1530bdd1ff8947597dced0afed37e569",
       "status": "ok",
       "entities": 4,
       "duration": 2,
@@ -298,7 +298,7 @@
     {
       "id": "action/fade",
       "source": "程序化：动作矩阵",
-      "digest": "9ab34ed50a3a51a7b8ae49c17ffbe620fa593d99f67f0843fbdbf0d127e8efa8",
+      "digest": "df9b632b9d1b24ee4cf25b717f13053fb75f95c305182cc5490c5ad75bb7c432",
       "status": "ok",
       "entities": 4,
       "duration": 2,
@@ -309,7 +309,7 @@
     {
       "id": "action/move",
       "source": "程序化：动作矩阵",
-      "digest": "12b32ec65b005a0520aa7fadfec10c51f33a7ac0e11bfcc1faf4267fbea9767c",
+      "digest": "3cd75dbd4919854acc8a9c5e2d4dd0d1a7619734ccc24ba19c9c71a9e64a0e70",
       "status": "ok",
       "entities": 4,
       "duration": 2,
@@ -320,7 +320,7 @@
     {
       "id": "action/scale",
       "source": "程序化：动作矩阵",
-      "digest": "0293079f5fc5fac4c857cad0fa3998bd1a90af7e463aa7bc54a116955977c5da",
+      "digest": "e4281d934758804cb3c43c2d358c917286ac8cc84e453454056d509aa9fb46d7",
       "status": "ok",
       "entities": 4,
       "duration": 2,
@@ -331,7 +331,7 @@
     {
       "id": "action/rotate",
       "source": "程序化：动作矩阵",
-      "digest": "5e59e7fa0ad1920799c1dfa6bde16091b211fc9174924fb1a9b37e9831f9d926",
+      "digest": "cbee59fb9e64b0ebfc086997bb41db6026c9ef5a4a33e0ac08f2cb1d473415f6",
       "status": "ok",
       "entities": 4,
       "duration": 2,
@@ -342,7 +342,7 @@
     {
       "id": "action/color",
       "source": "程序化：动作矩阵",
-      "digest": "e0626fd0ca44055b3bea1b824c113b062cd1dca6e08e28a3fd1888530a92759d",
+      "digest": "96b040275c2313e529636b86c5e5403f3ce29d9f1e11fd8f0e3baf96e0a8c0a3",
       "status": "ok",
       "entities": 4,
       "duration": 2,
@@ -353,7 +353,7 @@
     {
       "id": "action/emphasize",
       "source": "程序化：动作矩阵",
-      "digest": "e0da2d9294673a056dba0cc113c344efd7292b8a476d4d2cf1b69c9b41bf55b6",
+      "digest": "90170ecadbb60a404175b7905ce6a2795db6be71419f470d2c55fd581df7adb0",
       "status": "ok",
       "entities": 4,
       "duration": 2,
@@ -364,7 +364,7 @@
     {
       "id": "action/morph",
       "source": "程序化：动作矩阵",
-      "digest": "b8fcc9ea171dda1cdd1ad180e38660e68d7d9786e51fa42b104e8ef719fa767d",
+      "digest": "3af7327915b3cce8f6074d4fd51aae4bf59c89770987cb281e06d418f1aee006",
       "status": "ok",
       "entities": 4,
       "duration": 2,
@@ -375,7 +375,7 @@
     {
       "id": "action/draw",
       "source": "程序化：动作矩阵",
-      "digest": "b8fcc9ea171dda1cdd1ad180e38660e68d7d9786e51fa42b104e8ef719fa767d",
+      "digest": "3af7327915b3cce8f6074d4fd51aae4bf59c89770987cb281e06d418f1aee006",
       "status": "ok",
       "entities": 4,
       "duration": 2,
@@ -386,7 +386,7 @@
     {
       "id": "action/typewrite",
       "source": "程序化：动作矩阵",
-      "digest": "d4fee3989764e475b4318442a22c9db496b59083531c022473cb08e56870d4c1",
+      "digest": "7084cbb2cc5b73864882a3df88b20f011d9364a9c6d339229ae08fa67eae5c99",
       "status": "ok",
       "entities": 4,
       "duration": 2,
@@ -397,7 +397,7 @@
     {
       "id": "svg2scene/keyframe-sample",
       "source": "docs/svg2scene/**（keyframe）",
-      "digest": "f27b345b150c84521c5b2f08066a9b0c77f1684bde1dd980ed3dc4acbab90b89",
+      "digest": "155d059577ca9769381413930206b800dcaccd900277aba0bfa3676e762820f8",
       "status": "ok",
       "entities": 7,
       "duration": 3.65,

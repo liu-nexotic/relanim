@@ -221,6 +221,53 @@ export function compileTimeline(timeline, input = {}) {
     entities[id] = { id, kind: se.type ?? "rect", base, channels };
   }
 
+  // --- 全局 camera 运镜轨（可选，不影响既有单实体通道） -------------------
+  let camera = null;
+  if (Array.isArray(timeline.camera) && timeline.camera.length > 0) {
+    const sortedCam = timeline.camera
+      .map((c, idx) => ({ ...(c ?? {}), _idx: idx }))
+      .sort((a, b) => (Number(a.start) || 0) - (Number(b.start) || 0));
+    const camSegs = [];
+    let curT = 0;
+    let curCx = canvas.w / 2;
+    let curCy = canvas.h / 2;
+    let curZoom = 1;
+    for (const c of sortedCam) {
+      const s = Number(c.start);
+      const d = Number(c.duration);
+      if (!Number.isFinite(s) || s < 0 || !Number.isFinite(d) || d <= 0) {
+        unsupported.push(`camera#${c._idx}: start/duration 非法`);
+        continue;
+      }
+      let nextCx = canvas.w / 2;
+      let nextCy = canvas.h / 2;
+      if (typeof c.target === "string" && c.target !== "canvas") {
+        const tb = boxes[c.target];
+        if (!tb) {
+          unsupported.push(`camera#${c._idx}: target "${c.target}" 不存在或已隐藏`);
+          continue;
+        }
+        nextCx = tb.x + tb.w / 2;
+        nextCy = tb.y + tb.h / 2;
+      }
+      const nextZoom = typeof c.zoom === "number" && Number.isFinite(c.zoom) ? Math.min(5, Math.max(0.5, c.zoom)) : 1;
+      const easing = typeof c.easing === "string" ? c.easing : "ease_in_out_cubic";
+      const segStart = Math.max(curT, s);
+      if (segStart > curT) {
+        camSegs.push({ a: curT, b: segStart, s: curT, d: segStart - curT, cx0: curCx, cy0: curCy, z0: curZoom, cx1: curCx, cy1: curCy, z1: curZoom, e: "linear" });
+      }
+      camSegs.push({ a: segStart, b: segStart + d, s: segStart, d, cx0: curCx, cy0: curCy, z0: curZoom, cx1: nextCx, cy1: nextCy, z1: nextZoom, e: easing });
+      curT = segStart + d;
+      curCx = nextCx;
+      curCy = nextCy;
+      curZoom = nextZoom;
+    }
+    if (curT < duration && camSegs.length > 0) {
+      camSegs.push({ a: curT, b: duration, s: curT, d: duration - curT, cx0: curCx, cy0: curCy, z0: curZoom, cx1: curCx, cy1: curCy, z1: curZoom, e: "linear" });
+    }
+    if (camSegs.length > 0) camera = camSegs;
+  }
+
   const program = {
     version: VERSION,
     engine: ENGINE,
@@ -231,6 +278,7 @@ export function compileTimeline(timeline, input = {}) {
     order,
     entities,
     tracks,
+    ...(camera ? { camera } : {}),
     diagnostics: {
       warnings,
       unsupported,

@@ -7,7 +7,7 @@
 //   node scripts/layout-hardening.mjs
 //   退出码 0 = 全部通过（正常态一行），1 = 有失败（逐条定位）
 
-import { compile } from "../packages/layout/index.mjs";
+import { compile, checkTextFit } from "../packages/layout/index.mjs";
 
 const EPS = 1e-3;
 const fails = [];
@@ -112,6 +112,30 @@ const overlap = (a, b) => a.x + a.w > b.x + EPS && b.x + b.w > a.x + EPS && a.y 
   const rep = res.diagnostics.crowding[0];
   if (!rep || rep.factor !== 0.25) fails.push(`⑦b 缩放下限：报告=${JSON.stringify(rep)}（期望保底 ×0.25）`);
   else cases.push(`⑦b 缩放下限 ✓（64>4 → 保底 ×0.25，fits=${rep.fits}，容量退化已如实上报）`);
+}
+
+/* ⑧ 底部字幕安全区（safe_area_bottom）与文字溢出检测（checkTextFit） */
+{
+  const scene = {
+    version: "0.1",
+    canvas: { aspect: "16:9", safe_area: "md", safe_area_bottom: 130 },
+    entities: [
+      { id: "a", type: "rect" },
+      { id: "b", type: "badge", content: { text: "Bottom" } },
+    ],
+    relations: [
+      { id: "r0", primitive: "centered", subject: "a", region: "canvas", params: { axis: "x" } },
+      { id: "r1", primitive: "relative_to", subject: "b", target: "a", params: { direction: "below", gap: 600 } },
+    ],
+  };
+  const res = compile(scene);
+  const b = box(res, "b");
+  const fitOk = checkTextFit(scene, res, { subtitleSafeBottom: 130 });
+  if (b.y + b.h > 1080 - 130 + EPS || !fitOk.ok) {
+    fails.push(`⑧ 字幕安全区：bottom=${b.y + b.h} fit=${JSON.stringify(fitOk)}`);
+  } else {
+    cases.push(`⑧ 字幕安全区 + checkTextFit ✓（bottom=${Math.round(b.y + b.h)} <= 950）`);
+  }
 }
 
 if (fails.length) {

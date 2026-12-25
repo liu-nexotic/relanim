@@ -448,6 +448,9 @@
         "safe_area": {
           "$ref": "#/$defs/length",
           "default": "md"
+        },
+        "safe_area_bottom": {
+          "$ref": "#/$defs/length"
         }
       }
     },
@@ -911,6 +914,15 @@
             "lg",
             "full"
           ]
+        },
+        "svg": {
+          "type": "string"
+        },
+        "svg_box": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4
         }
       }
     },
@@ -963,6 +975,9 @@
         },
         "dashed": {
           "type": "boolean"
+        },
+        "flow": {
+          "type": "boolean"
         }
       }
     },
@@ -992,6 +1007,9 @@
           ]
         },
         "dashed": {
+          "type": "boolean"
+        },
+        "flow": {
           "type": "boolean"
         },
         "label": {

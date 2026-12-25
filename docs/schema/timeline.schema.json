@@ -24,6 +24,11 @@
       "minItems": 1,
       "maxItems": 128,
       "items": { "$ref": "#/$defs/track" }
+    },
+    "camera": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/cameraKeyframe" }
     }
   },
 
@@ -57,6 +62,19 @@
         { "$ref": "#/$defs/actionTrack" },
         { "$ref": "#/$defs/keyframeTrack" }
       ]
+    },
+
+    "cameraKeyframe": {
+      "type": "object",
+      "required": ["start", "duration"],
+      "additionalProperties": false,
+      "properties": {
+        "start": { "$ref": "#/$defs/time" },
+        "duration": { "$ref": "#/$defs/duration" },
+        "target": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+        "zoom": { "type": "number", "minimum": 0.5, "maximum": 5 },
+        "easing": { "$ref": "#/$defs/easing" }
+      }
     },
 
     "actionTrack": {

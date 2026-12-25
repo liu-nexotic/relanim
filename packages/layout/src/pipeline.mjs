@@ -244,7 +244,8 @@ function compileStoryboard(scene, { canvas, safe, entities, byId, order, relatio
 export function compile(scene, options = {}) {
   const canvas = canvasSize(scene?.canvas?.aspect ?? "16:9");
   const safePad = length(scene?.canvas?.safe_area, SIZE_TOKENS[DEFAULTS.canvas.safeArea]);
-  const safe = { x: safePad, y: safePad, w: canvas.w - 2 * safePad, h: canvas.h - 2 * safePad };
+  const bottomPad = scene?.canvas?.safe_area_bottom !== undefined ? length(scene.canvas.safe_area_bottom, safePad) : safePad;
+  const safe = { x: safePad, y: safePad, w: canvas.w - 2 * safePad, h: canvas.h - safePad - bottomPad };
   const notes = [];
   let solves = 0;
 

@@ -175,6 +175,25 @@ const count = (s, re) => (s.match(re) ?? []).length;
     const h1 = tag(g2, /<polygon\b[^>]*>/);
     return !!h1 && h1 === head;
   })(), `${tag(g2, /<polygon\b[^>]*>/)} vs 静态 ${head}`);
+
+  // 虚线 draw 蒙版防撕裂 + flow 流动动效
+  const dashedDraw = make(
+    [{ id: "ad", type: "arrow", content: { head: "end", style: "straight", dashed: true }, style: { stroke: "accent" } }],
+    [onMid("ad")],
+    [{ subject: "ad", action: "draw", start: 0, duration: 1 }],
+  );
+  const gdHalf = segOf(dashedDraw.at(0.5), "ad");
+  check("arrow", "dashed + draw 半程用 <mask> 保持虚线不撕裂",
+    gdHalf.includes('<mask id="dm-ad">') && gdHalf.includes('stroke-dasharray="8 5"'), gdHalf);
+
+  const flowArrow = make(
+    [{ id: "af", type: "arrow", content: { head: "end", style: "straight", flow: true }, style: { stroke: "accent" } }],
+    [onMid("af")],
+  );
+  const gf1 = segOf(flowArrow.at(0.25), "af");
+  const gf2 = segOf(flowArrow.at(0.5), "af");
+  check("arrow", "flow:true 随时间推进产生流动 dashoffset",
+    gf1.includes('stroke-dasharray="10 14"') && gf1 !== gf2, "t=0.25 vs t=0.5 dashoffset 不同");
 }
 
 /* 7. image —— ① 非 data: src → 占位框 + 山形 + 太阳 ② data: URI → <image>（ADR-0025 §2.3） */
@@ -214,7 +233,7 @@ const count = (s, re) => (s.match(re) ?? []).length;
     tag(fill.g, /<image\b[^>]*>/).includes(`preserveAspectRatio="none"`), "拉伸铺满");
 }
 
-/* 8. icon —— 原子：圆形底（<circle>，非 <ellipse>） */
+/* 8. icon —— 原子：圆形底（<circle>）+ 矢量路径（<path>） */
 {
   const id = "ic";
   const { boxes, at } = make([{ id, type: "icon", content: { name: "star", set: "outline" }, style: { fill: "warning" } }], [onMid(id)]);
@@ -222,6 +241,7 @@ const count = (s, re) => (s.match(re) ?? []).length;
   const b = boxes[id];
   const el = tag(g, /<circle\b[^>]*>/);
   check("icon", "圆心/半径 + fill", el.includes(`cx="${r2(b.w / 2)}" cy="${r2(b.h / 2)}" r="${r2(Math.min(b.w, b.h) / 2)}"`) && el.includes(`fill="#fbbf24"`), el);
+  check("icon", "内置图标名渲染出矢量 <path>", g.includes("<path "), g);
 }
 
 /* 9. badge —— 复合：胶囊 rect + 正文（onPaint） ② 只有 stroke ← T-029b 靶心 */
@@ -268,6 +288,13 @@ const count = (s, re) => (s.match(re) ?? []).length;
   check("badge", "variant:dashed + lines → 虚线描边与多行文本",
     gOut.includes('stroke-dasharray="8 5"') && gOut.includes(">万兆光口</text>") && gOut.includes(">直出</text>"),
     "dashed + lines");
+
+  // [T-053 / ADR-0037] 大写拉丁 + 数字 + bold 字重估宽不再偏小
+  const boldBadge = make([{ id: "b_bold", type: "badge", content: { text: "MT7988A" }, style: { font_size: "lg", weight: "bold" } }], [onMid("b_bold")]);
+  const regBadge = make([{ id: "b_reg", type: "badge", content: { text: "MT7988A" }, style: { font_size: "lg", weight: "regular" } }], [onMid("b_reg")]);
+  check("badge", "T-053 bold lg MT7988A 估宽充足 (>150px 且大于 regular)",
+    boldBadge.boxes.b_bold.w > 150 && boldBadge.boxes.b_bold.w > regBadge.boxes.b_reg.w,
+    `bold=${r2(boldBadge.boxes.b_bold.w)} regular=${r2(regBadge.boxes.b_reg.w)}`);
 }
 
 /* 10. progress —— 复合：底槽 + 进度条，宽度**由时间轴驱动**（draw 动作） */
@@ -334,8 +361,44 @@ const count = (s, re) => (s.match(re) ?? []).length;
   const declared = schema.$defs.entity.properties.type.enum;
   const missing = declared.filter((t) => !COVERED.has(t));
   const extra = [...COVERED].filter((t) => !declared.includes(t) && t !== "负向对照" && t !== "覆盖");
-  check("覆盖", `schema 实体类型 ${declared.length} 项逐一有断言`, missing.length === 0 && extra.length === 0,
+  check("覆盖", `schema 实体类型 ${declared.length}项逐一有断言`, missing.length === 0 && extra.length === 0,
     missing.length ? `缺: ${missing.join(", ")}` : extra.length ? `多: ${extra.join(", ")}` : declared.join(" · "));
+}
+
+/* ------------------------------------------------------------------ */
+/* 阶段 B：原生矢量透传（content.svg）与全局 camera 运镜轨              */
+/* ------------------------------------------------------------------ */
+{
+  const scene = {
+    version: "0.1",
+    canvas: { aspect: "16:9", safe_area: "md" },
+    entities: [
+      {
+        id: "chip",
+        type: "rect",
+        content: { svg: '<circle cx="50" cy="50" r="20" fill="#22d3ee"/>', svg_box: [0, 0, 100, 100] },
+      },
+    ],
+    relations: [{ id: "r", primitive: "centered", subject: "chip", region: "canvas", params: { axis: "both" } }],
+  };
+  const layout = compile(scene);
+  const timeline = {
+    version: "0.1",
+    duration: 2,
+    tracks: [{ subject: "chip", action: "fade", start: 0, duration: 0.5, params: { from: 1, to: 1 } }],
+    camera: [{ start: 0, duration: 1, target: "chip", zoom: 2 }],
+  };
+  const { program } = compileTimeline(timeline, { layout, scene });
+  const sample = createSampler(program);
+  const skel = prepare({ scene, layout, program, sample });
+  const f1 = sample(1);
+  const svg1 = renderFrameSVG(skel, 1);
+  check("rect", "阶段B 原生矢量透传 content.svg 渲染内嵌 <svg> 与子元素",
+    svg1.includes('<svg x="0" y="0" width="160" height="100" viewBox="0 0 100 100"') && svg1.includes('<circle cx="50" cy="50" r="20" fill="#22d3ee"/>'),
+    "内嵌 <svg> + <circle>");
+  check("rect", "阶段B 全局 camera 运镜轨驱动 #stage transform scale(2)",
+    f1.camera?.zoom === 2 && svg1.includes('<g id="stage" transform="translate(960 540) scale(2) translate(-960 -540)">'),
+    `camera=${JSON.stringify(f1.camera)}`);
 }
 
 /* ------------------------------------------------------------------ */

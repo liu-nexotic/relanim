@@ -25,7 +25,7 @@ export const DEFAULT_THEME = {
   radius: { none: 0, sm: 6, md: 12, lg: 24, full: -1 }, // full = 用高度的一半
   weight: { light: 300, regular: 400, medium: 500, bold: 700 },
   elevation: { none: 0, sm: 1, md: 2, lg: 3 },
-  fontFamily: 'system-ui, "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", sans-serif',
+  fontFamily: 'Inter, "HarmonyOS Sans SC", "MiSans", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif',
 };
 
 /** 把差异主题 JSON 深合并到 DEFAULT_THEME（缺键自动兜底，不炸渲染层）。 */
@@ -46,19 +46,19 @@ export const DATASHEET_LIGHT = mergeTheme({
   name: "datasheet-light",
   scheme: "light",
   colors: {
-    bg: "#f4f7fb",
-    fg: "#102a43",
+    bg: "#f5f7fb",
+    fg: "#0f172a",
     primary: "#0d5c8c",
     secondary: "#6d3b9e",
     accent: "#0b7285",
-    muted: "#5a6b7f",
+    muted: "#64748b",
     success: "#2e7d32",
     warning: "#d97706",
     danger: "#c92a2a",
     surface: "#ffffff",
   },
   radius: { none: 0, sm: 6, md: 12, lg: 16, full: -1 },
-  fontFamily: '"Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", system-ui, sans-serif',
+  fontFamily: 'Inter, "HarmonyOS Sans SC", "MiSans", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif',
 });
 
 export const THEMES = {

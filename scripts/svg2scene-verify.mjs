@@ -152,7 +152,7 @@ check(
   "K4c [T-052] 纯文字实体维持量出：title/status measured:true、w/h 来自 entitySize",
   kfGeom.title.measured === true && kfGeom.status.measured === true
     && kfGeom.title.bboxSource === "measured" && kfGeom.status.bboxSource === "measured"
-    && Math.abs(kfGeom.status.bbox[2] - 124.67) <= 0.01 && Math.abs(kfGeom.status.bbox[3] - 25.67) <= 0.01,
+    && Math.abs(kfGeom.status.bbox[2] - 125.77) <= 0.01 && Math.abs(kfGeom.status.bbox[3] - 25.67) <= 0.01,
   JSON.stringify({ title: kfGeom.title.bbox, status: kfGeom.status.bbox }),
 );
 check(
@@ -222,6 +222,23 @@ check(
     && kfFocusMany.timeline.tracks.filter((tr) => tr.action === "emphasize").length === 1,
   JSON.stringify(kfFocusMany.scene.entities.filter((e) => e.focus === true).map((e) => e.id)),
 );
+{
+  const preserveSvgInput = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" data-canvas="16:9">
+    <g data-ent="chip" data-type="rect" data-preserve="true" data-bbox="100 200 300 180">
+      <rect x="100" y="200" width="300" height="180" rx="12" fill="#0d5c8c" data-decor="true"/>
+      <circle cx="250" cy="290" r="40" fill="#ffffff" onclick="alert(1)"/>
+    </g>
+  </svg>`;
+  const pRes = svg2scene(preserveSvgInput, { mode: "keyframe" });
+  const c = pRes.scene.entities[0]?.content ?? {};
+  check(
+    "K12 [阶段B] data-preserve 保留内部矢量并清洗 data-*/事件属性",
+    typeof c.svg === "string" && c.svg.includes('<circle cx="250" cy="290" r="40"')
+      && !c.svg.includes("data-decor") && !c.svg.includes("onclick")
+      && Array.isArray(c.svg_box) && c.svg_box[0] === 100 && c.svg_box[2] === 300,
+    JSON.stringify({ hasSvg: Boolean(c.svg), svg_box: c.svg_box }),
+  );
+}
 
 /* --- 输出 --- */
 let tmp = null;

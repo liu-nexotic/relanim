@@ -168,6 +168,21 @@ export function createSampler(program) {
       st.visible = st.opacity > 1e-4;
       byId[id] = st;
     }
-    return { t: r6(tt), canvas, duration, order, byId };
+    let camera;
+    if (Array.isArray(program.camera) && program.camera.length > 0) {
+      const seg = activeSegment(program.camera, tt);
+      if (seg) {
+        let u = 0;
+        if (tt <= program.camera[0].a) u = 0;
+        else if (tt >= program.camera[program.camera.length - 1].b) u = 1;
+        else u = ease(seg.e, seg.d > 0 ? (tt - seg.s) / seg.d : 1);
+        camera = {
+          cx: r6(seg.cx0 + (seg.cx1 - seg.cx0) * u),
+          cy: r6(seg.cy0 + (seg.cy1 - seg.cy0) * u),
+          zoom: r6(seg.z0 + (seg.z1 - seg.z0) * u),
+        };
+      }
+    }
+    return camera ? { t: r6(tt), canvas, duration, order, byId, camera } : { t: r6(tt), canvas, duration, order, byId };
   };
 }

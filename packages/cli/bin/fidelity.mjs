@@ -15,7 +15,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { resolve, join, dirname } from "node:path";
 
-import { compile, fidelity, frameFidelity, fidelitySummary } from "../../layout/index.mjs";
+import { compile, fidelity, frameFidelity, fidelitySummary, checkTextFit } from "../../layout/index.mjs";
 import { compileTimeline, createSampler } from "../../timeline/index.mjs";
 
 const argv = process.argv.slice(2);
@@ -45,12 +45,24 @@ if (layout.status !== "ok") {
 }
 const r = argv.includes("--final") ? finalFidelity(scene, layout) : fidelity(scene, layout);
 if (r.usageError) { console.error(r.usageError); process.exit(2); }
+let fitOk = true;
+let fitResult = null;
+if (argv.includes("--fit") || argv.includes("--subtitle-safe")) {
+  fitResult = checkTextFit(scene, layout, {
+    subtitleSafeBottom: argv.includes("--subtitle-safe") ? 130 : 0,
+  });
+  fitOk = fitResult.ok;
+}
 if (argv.includes("--json")) {
-  process.stdout.write(`${JSON.stringify(r)}\n`);
+  process.stdout.write(`${JSON.stringify(fitResult ? { ...r, fit: fitResult } : r)}\n`);
 } else {
   console.log(fidelitySummary(r));
+  if (fitResult) {
+    if (fitResult.ok) console.log("fit ok");
+    else for (const p of fitResult.problems) console.error(`fit fail: ${p.id}.${p.label} ${p.detail}`);
+  }
 }
-process.exit(r.ok ? 0 : 1);
+process.exit(r.ok && fitOk ? 0 : 1);
 
 /** --final：timeline.json → program → sample(duration) → frameFidelity。 */
 function finalFidelity(scene, layout) {

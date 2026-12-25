@@ -69,6 +69,14 @@ function parseAttrs(text) {
  *  [ADR-0032] collectUnannotated：同时收集未注解的可见图形（源覆盖率检查用）。 */
 const UNANNOTATED_TAGS = new Set(["rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "text", "image"]);
 
+function sanitizePreserveSvg(raw) {
+  return String(raw ?? "")
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/\s+data-[a-z0-9_-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .trim();
+}
+
 function scanElements(svg, { collectUnannotated = false } = {}) {
   const els = [];
   const unannotated = [];
@@ -117,7 +125,17 @@ function scanElements(svg, { collectUnannotated = false } = {}) {
     const tag = rawTag.toLowerCase();
     if (closing) {
       for (let i = stack.length - 1; i >= 0; i--) {
-        if (stack[i].tag === tag) { stack.length = i; break; }
+        if (stack[i].tag === tag) {
+          if (stack[i].preserveTarget && stack[i].innerStart !== undefined) {
+            const inner = sanitizePreserveSvg(clean.slice(stack[i].innerStart, m.index));
+            const mat = stack[i].preserveTarget.matrix;
+            stack[i].preserveTarget.preserveSvg = mat && inner
+              ? `<g transform="matrix(${mat.join(" ")})">${inner}</g>`
+              : inner;
+          }
+          stack.length = i;
+          break;
+        }
       }
       continue;
     }
@@ -129,8 +147,13 @@ function scanElements(svg, { collectUnannotated = false } = {}) {
     const attrs = parseAttrs(attrText ?? "");
     const own = attrs.transform ? parseTransform(attrs.transform) : null;
     const matrix = own ? (parent ? mulMat(parent, own) : own) : parent;
+    let preserveTarget = null;
     if ("data-ent" in attrs || "data-rel" in attrs || "data-region-def" in attrs) {
-      els.push({ tag, attrs, matrix, badTransform: attrs.transform !== undefined && own === null });
+      const rec = { tag, attrs, matrix, badTransform: attrs.transform !== undefined && own === null };
+      if ("data-ent" in attrs && attrs["data-preserve"] === "true" && !selfClose) {
+        preserveTarget = rec;
+      }
+      els.push(rec);
     } else if (collectUnannotated && UNANNOTATED_TAGS.has(tag) && !stack.some((s) => s.annotated)) {
       // 祖先带 data-ent 的内部视觉内容不算未覆盖（ADR-0029：实体内部随意）
       unannotated.push({ tag, attrs, matrix });
@@ -142,6 +165,8 @@ function scanElements(svg, { collectUnannotated = false } = {}) {
       tag, matrix,
       annotated: "data-ent" in attrs || stack.some((s) => s.annotated),
       entId: attrs["data-ent"] ?? (stack.length ? stack[stack.length - 1].entId : undefined),
+      preserveTarget,
+      innerStart: preserveTarget ? m.index + m[0].length : undefined,
     });
   }
   return { els, unannotated, childHints };
@@ -459,12 +484,13 @@ export function svg2scene(svgText, opts = {}) {
   const entities = [];
   const relations = [];
   const seen = new Set();
+  const preserveById = new Map();
   const regions = {};
   const geom = new Map();
 
   const scan = scanElements(svgText, { collectUnannotated: geometric });
   const childHints = scan.childHints ?? new Map();
-  for (const { tag, attrs, matrix, badTransform } of scan.els) {
+  for (const { tag, attrs, matrix, badTransform, preserveSvg } of scan.els) {
     const where = `${tag}${attrs["data-ent"] ? `#${attrs["data-ent"]}` : ""}`;
 
     if (attrs["data-region-def"]) {
@@ -531,6 +557,7 @@ export function svg2scene(svgText, opts = {}) {
       }
 
       const ent = { id, type, content };
+      if (preserveSvg) preserveById.set(id, preserveSvg);
       if (Object.keys(style).length) ent.style = style;
       if (attrs["data-region"]) ent.region = attrs["data-region"];
       if (attrs["data-tags"]) ent.tags = attrs["data-tags"].split(",").map((s) => s.trim()).filter(Boolean);
@@ -718,6 +745,14 @@ export function svg2scene(svgText, opts = {}) {
         ...(g?.measured ? { measured: true } : {}),
         ...(isConn && Array.isArray(g?.wire) && g.wire.length >= 2 ? { wire: g.wire } : {}),
       };
+      if (preserveById.has(e.id) && entitiesGeom[e.id].bbox && e.type === "rect") {
+        const bb = entitiesGeom[e.id].bbox;
+        e.content = {
+          ...e.content,
+          svg: preserveById.get(e.id),
+          svg_box: [bb[0] + vbMin[0], bb[1] + vbMin[1], bb[2], bb[3]],
+        };
+      }
     }
     sourceGeometry = {
       version: "0.1",
