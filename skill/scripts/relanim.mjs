@@ -88,7 +88,9 @@ const HELP = `relanim <命令> [参数]     引擎根: $RELANIM_ROOT 或 ~/relan
                                        VLM 验收；未启动时按 localStart 拉起，闲置后自动退出
   svg2scene <input.svg> [--out <dir>] [--mode declarative|storyboard|keyframe] [--check]
                                        手绘 SVG 导入；storyboard = 精确几何（L4-A）· keyframe = 关键帧起草
-  fidelity <dir|scene.json> [--json] [--final]   几何保真度（storyboard/keyframe；--final 验收最终帧）`;
+  fidelity <dir|scene.json> [--json] [--final]   几何保真度（storyboard/keyframe；--final 验收最终帧）
+  plan <storyboard.json> [--out <dir>] [--check] [--json]   结构化分镜校验与 keyframe 脚手架生成
+  retime <dir> --manifest <manifest.json> [--adelay 0.25] [--tail 0.8]   音画时长自动对齐`;
 
 if (!cmd || has("--help") || has("-h")) { console.log(HELP); process.exit(cmd ? 0 : 2); }
 
@@ -477,11 +479,28 @@ async function cmdFidelity() {
   process.exit(r.ok ? 0 : 1);
 }
 
+async function cmdPlan() {
+  const input = positional[1];
+  if (!input) { console.error("用法: relanim plan <storyboard.json> [--out <dir>] [--check] [--json]"); process.exit(2); }
+  if (!ROOT) { console.error("找不到 relanim 引擎根：设 $RELANIM_ROOT 或在仓库内运行"); process.exit(2); }
+  const r = spawnSync(process.execPath, [join(ROOT, "packages/cli/bin/plan.mjs"), ...argv.slice(1)], { stdio: "inherit" });
+  process.exit(r.status ?? 1);
+}
+
+async function cmdRetime() {
+  const target = positional[1];
+  if (!target) { console.error("用法: relanim retime <dir> --manifest <manifest.json> [--adelay 0.25] [--tail 0.8]"); process.exit(2); }
+  if (!ROOT) { console.error("找不到 relanim 引擎根：设 $RELANIM_ROOT 或在仓库内运行"); process.exit(2); }
+  const r = spawnSync(process.execPath, [join(ROOT, "packages/cli/bin/retime.mjs"), ...argv.slice(1)], { stdio: "inherit" });
+  process.exit(r.status ?? 1);
+}
+
 const CMDS = {
   doctor: cmdDoctor, templates: cmdTemplates, themes: cmdThemes, new: cmdNew,
   verify: cmdVerify, layout: cmdLayout, patch: cmdPatch, diff: cmdDiff,
   compile: cmdCompile, export: cmdExport, vlm: cmdVlm,
   svg2scene: cmdSvg2scene, fidelity: cmdFidelity,
+  plan: cmdPlan, retime: cmdRetime,
 };
 const fn = CMDS[cmd];
 if (!fn) { console.error(`未知命令 ${cmd}\n${HELP}`); process.exit(2); }

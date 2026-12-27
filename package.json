@@ -1,17 +1,12 @@
 {
   "name": "relanim",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "private": true,
-  "license": "MIT",
+  "license": "UNLICENSED",
   "description": "关系代数驱动的 2D HTML 动画引擎（场景层 → 布局层 → 时间轴层 → 渲染层）",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/liu-nexotic/relanim.git"
-  },
+  "repository": { "type": "git", "url": "git+https://github.com/liu-nexotic/relanim.git" },
   "homepage": "https://github.com/liu-nexotic/relanim#readme",
-  "bugs": {
-    "url": "https://github.com/liu-nexotic/relanim/issues"
-  },
+  "bugs": { "url": "https://github.com/liu-nexotic/relanim/issues" },
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -35,6 +30,8 @@
     "synth": "node packages/cli/bin/synth.mjs",
     "svg2scene": "node packages/cli/bin/svg2scene.mjs",
     "fidelity": "node packages/cli/bin/fidelity.mjs",
+    "plan": "node packages/cli/bin/plan.mjs",
+    "retime": "node packages/cli/bin/retime.mjs",
     "storyboard:verify": "node scripts/storyboard-verify.mjs",
     "local:verify": "node scripts/local-verify.mjs",
     "local:report": "node scripts/local-report.mjs",
@@ -46,8 +43,7 @@
     "export:verify": "node scripts/export-verify.mjs",
     "regression:verify": "node scripts/regression-verify.mjs",
     "vlm:check": "node scripts/vlm/check.mjs",
-    "check": "node scripts/verify-dsl.mjs && node scripts/layout-verify.mjs --verbose && node scripts/gen-expected.mjs --check && node scripts/layout-primitives.mjs && node scripts/layout-hardening.mjs && node scripts/layout-determinism.mjs && node scripts/layout-bench.mjs && node scripts/timeline-verify.mjs && node scripts/e2e-verify.mjs && node scripts/feedback-meter.mjs && node scripts/feedback-faults.mjs && node scripts/diff-verify.mjs && node scripts/skill-verify.mjs && node scripts/export-verify.mjs && node scripts/regression-verify.mjs && node scripts/render-types.mjs && node scripts/schema-defaults.mjs && node scripts/schema-consumed.mjs && node scripts/svg2scene-verify.mjs && node scripts/storyboard-verify.mjs",
-    "skill:install": "node scripts/install-skill.mjs"
+    "check": "node scripts/verify-dsl.mjs && node scripts/layout-verify.mjs --verbose && node scripts/gen-expected.mjs --check && node scripts/layout-primitives.mjs && node scripts/layout-hardening.mjs && node scripts/layout-determinism.mjs && node scripts/layout-bench.mjs && node scripts/timeline-verify.mjs && node scripts/e2e-verify.mjs && node scripts/feedback-meter.mjs && node scripts/feedback-faults.mjs && node scripts/diff-verify.mjs && node scripts/skill-verify.mjs && node scripts/export-verify.mjs && node scripts/regression-verify.mjs && node scripts/render-types.mjs && node scripts/schema-defaults.mjs && node scripts/schema-consumed.mjs && node scripts/svg2scene-verify.mjs && node scripts/storyboard-verify.mjs && node scripts/plan-retime-verify.mjs"
   },
   "dependencies": {
     "kiwi.js": "^1.1.3"

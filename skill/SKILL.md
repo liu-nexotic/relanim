@@ -20,8 +20,10 @@ relanim doctor     # node ≥22 · 引擎根 · kiwi.js
 命令不在 PATH 时用：`node "$HOME/.config/opencode/skills/relanim/scripts/relanim.mjs" <命令>`。
 引擎根解析：`$RELANIM_ROOT` → 本技能向上找仓库 → `~/relanim`。`doctor` 不给 `ok` 就先修它。
 
-## 工作流（六步，别跳）
+## 工作流（七步，别跳）
 
+0. **规划 —— 多镜/长动画先出分镜与时间轴计划**（读 `references/storyboard-spec.md`）
+   先锁定主题、色彩语义表、字幕安全区、每镜实体清单（≤24）与时间轴锚点，再动手生成 SVG/JSON。
 1. **起步 —— 拿模板，不要写空白文件**
    ```bash
    relanim new <dir> --template stack|compare|flow|stat [--theme <名>] [--transition <名>]
@@ -74,6 +76,7 @@ relanim doctor     # node ≥22 · 引擎根 · kiwi.js
 | 模板与转场清单、主题、省 token 改法、**出片（gif/mp4）** | `references/templates.md` |
 | 手写 SVG 概念图 → 场景（`data-ent`/`data-rel` 注解） | `references/svg2scene.md` |
 | **长动画**（先出关键单帧定构图，起步自动带动效） | `references/svg2scene.md` §keyframe 模式 |
+| **分镜脚本与时间轴规范**（`storyboard.json` / 音画对齐 `retime`） | `references/storyboard-spec.md` |
 
 ## 命令速查
 
@@ -88,6 +91,8 @@ relanim compile <dir> -o out.html [--theme N] [--no-autoplay]
 relanim export <dir> --format svg --at 1.2 -o f.svg        # 单帧
 relanim export <dir> --format times --times 0,1,2 -o frames/  # 多帧
 relanim export <dir> --format gif|mp4 -o out.gif|out.mp4      # 成片（系统 ffmpeg，离线）
+relanim plan <storyboard.json> --out <dir>                    # 结构化分镜校验与脚手架生成
+relanim retime <dir> --manifest manifest.json                 # 按配音时长自动对齐时间轴
 relanim vlm <dir> [--frames N] [--all] [--json]  # VLM 验收；本地端点按需拉起，闲置自动退出
 ```
 
