@@ -89,7 +89,7 @@ const HELP = `relanim <命令> [参数]     引擎根: $RELANIM_ROOT 或 ~/relan
   svg2scene <input.svg> [--out <dir>] [--mode declarative|storyboard|keyframe] [--check]
                                        手绘 SVG 导入；storyboard = 精确几何（L4-A）· keyframe = 关键帧起草
   fidelity <dir|scene.json> [--json] [--final]   几何保真度（storyboard/keyframe；--final 验收最终帧）
-  plan <storyboard.json> [--out <dir>] [--check] [--json]   结构化分镜校验与 keyframe 脚手架生成
+  plan <storyboard.json> [--out <dir>] [--check] [--strict-lint] [--json]   结构化分镜校验、构图原型脚手架与审美 Lint
   retime <dir> --manifest <manifest.json> [--adelay 0.25] [--tail 0.8]   音画时长自动对齐`;
 
 if (!cmd || has("--help") || has("-h")) { console.log(HELP); process.exit(cmd ? 0 : 2); }

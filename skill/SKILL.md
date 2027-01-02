@@ -22,10 +22,11 @@ relanim doctor     # node ≥22 · 引擎根 · kiwi.js
 
 ## 工作流（七步，别跳）
 
-0. **规划 —— 多镜/长动画/配音视频先锁三轴标准**（读 `references/storyboard-spec.md`、`references/voice-and-sync.md`、`references/art-direction.md`）
-   **分镜轴**：锁定主题、`palette_semantics`、素材规格、字幕安全区（`safe_area_bottom: 130`）、每镜 ≤24 实体与唯一 `focus`，经 `relanim plan` 校验；
+0. **规划 —— 多镜/长动画/配音视频先锁三轴标准**（读 `references/creative-prompts.md`、`references/storyboard-spec.md`、`references/voice-and-sync.md`、`references/art-direction.md`）
+   **判类套模板**：先按请求识别视频类别（硬件测评/原理科普/数据汇报/发布宣传/文档指南），匹配默认主题、构图轮换序列与动效签名（详见 `references/creative-prompts.md`）；
+   **分镜轴**：锁定主题、`palette_semantics`、`layout` 构图原型、异构素材配额、字幕安全区（`safe_area_bottom: 130`）、每镜 ≤24 实体与唯一 `focus`，经 `relanim plan` 校验与审美 Lint；
    **语音轴**：拆分 `narration`（字幕用）与 `tts_text`（TTS 读法用），串行防跑飞合成并产出 `audio/manifest.json`；
-   **时间轴**：按 `cue` / 句界锚点与实测时长执行 `relanim retime`（`audio + 0.25 + 0.8`），守住因果序与尾帧完整构图。
+   **时间轴**：按 `cue` / 句界锚点与实测时长执行 `relanim retime`（`audio + 0.25 + 0.8`），按五段节拍编排并守住因果序与尾帧完整构图。
 1. **起步 —— 拿模板，不要写空白文件**
    ```bash
    relanim new <dir> --template stack|compare|flow|stat [--theme <名>] [--transition <名>]
@@ -81,6 +82,9 @@ relanim doctor     # node ≥22 · 引擎根 · kiwi.js
 | **分镜脚本与时间轴规范**（`storyboard.json` / `plan` / `retime`） | `references/storyboard-spec.md` |
 | **语音轴、字幕轴与标准提示词**（双轨文案 / `manifest` / 混流对齐） | `references/voice-and-sync.md` |
 | **美术素材收集与整体审美规范**（实拍/图标/配色/留白/动效验收） | `references/art-direction.md` |
+| **构图原型与素材丰富度**（6 大 `layout` / 异构配额 / 定制矢量） | `references/layout-and-assets.md` |
+| **动效编排与叙事节奏**（5 段节拍 / 配方 / 缓动性格 / 防死帧） | `references/choreography.md` |
+| **视频类别路由与提示词卡**（先判类套模板 / P0–P4 提示词卡） | `references/creative-prompts.md` |
 
 ## 命令速查
 
@@ -95,7 +99,7 @@ relanim compile <dir> -o out.html [--theme N] [--no-autoplay]
 relanim export <dir> --format svg --at 1.2 -o f.svg        # 单帧
 relanim export <dir> --format times --times 0,1,2 -o frames/  # 多帧
 relanim export <dir> --format gif|mp4 -o out.gif|out.mp4      # 成片（系统 ffmpeg，离线）
-relanim plan <storyboard.json> --out <dir>                    # 结构化分镜校验与脚手架生成
+relanim plan <storyboard.json> --out <dir> [--strict-lint]    # 分镜校验、原型脚手架与审美/节奏 Lint
 relanim retime <dir> --manifest manifest.json                 # 按配音时长自动对齐时间轴
 relanim vlm <dir> [--frames N] [--all] [--json]  # VLM 验收；本地端点按需拉起，闲置自动退出
 ```

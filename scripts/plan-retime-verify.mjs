@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { validateStoryboard, runPlan } from "../packages/cli/bin/plan.mjs";
+import { validateStoryboard, lintStoryboard, runPlan, LAYOUT_ARCHETYPES } from "../packages/cli/bin/plan.mjs";
 import { retimeTimeline } from "../packages/cli/bin/retime.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -117,6 +117,140 @@ try {
     planOut, "--manifest", manifestPath,
   ], { encoding: "utf8" });
   check("R4 retime CLI 多场景目录执行退出码 0", rtCli.status === 0, rtCli.stdout.trim());
+
+  // P5: 非法 layout 原型拦截
+  const badLayout = structuredClone(sampleSb);
+  badLayout.scenes[0].layout = "carousel";
+  const eLayout = validateStoryboard(badLayout);
+  check("P5 负向对照：非法 layout 原型拦截", eLayout.some((e) => e.includes("layout")), eLayout[0] ?? "");
+
+  // P6: 6 种构图原型均生成合法且彼此空间不同的 SVG，且可被 svg2scene --mode keyframe 摄取
+  const archSb = {
+    version: "0.1",
+    theme: "datasheet-light",
+    canvas: { aspect: "16:9", safe_area: "md", safe_area_bottom: 130 },
+    palette_semantics: { primary: "主控", accent: "亮点" },
+    scenes: LAYOUT_ARCHETYPES.map((lay, i) => ({
+      id: `sc0${i + 1}-${lay}`,
+      layout: lay,
+      goal: `验证 ${lay} 原型`,
+      entities: [
+        { id: "title", type: "text", text: `原型 ${lay}` },
+        { id: "hero", type: "badge", text: "主节点", tone: "primary", focus: true, style: { variant: "card" } },
+        { id: "sub1", type: "badge", text: "节点 A", tone: "accent", style: { variant: "tinted" } },
+        { id: "sub2", type: "progress", text: "72%", tone: "accent" },
+      ],
+    })),
+  };
+  const archOut = join(tmp, "arch");
+  const archRes = runPlan(archSb, { outDir: archOut });
+  const svgRects = archRes.scenes.map((sc) => {
+    const txt = readFileSync(sc.svg, "utf8");
+    return [...txt.matchAll(/<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/g)]
+      .map((m) => m.slice(1).join(",")).join("|");
+  });
+  const distinctLayouts = new Set(svgRects).size;
+  let allIngestOk = true;
+  for (const sc of archRes.scenes) {
+    const r = spawnSync(process.execPath, [
+      join(ROOT, "packages/cli/bin/svg2scene.mjs"),
+      sc.svg, "--out", join(archOut, "scenes", sc.id), "--mode", "keyframe", "--force",
+    ], { encoding: "utf8" });
+    if (r.status !== 0) allIngestOk = false;
+  }
+  check("P6 6 大 layout 原型产出互异空间骨架并可摄取", archRes.ok && distinctLayouts === 6 && allIngestOk,
+    `distinct=${distinctLayouts}/6 ingest=${allIngestOk}`);
+
+  // P7: lintStoryboard 负向（重复 layout / 纯同类型 / 长镜稀疏 cue / 单一 easing）
+  const noisySb = {
+    version: "0.1",
+    scenes: [
+      {
+        id: "sc01-a",
+        layout: "split",
+        duration: 12,
+        goal: "a",
+        entities: [
+          { id: "title", type: "text", text: "T" },
+          { id: "b1", type: "badge", text: "1" },
+          { id: "b2", type: "badge", text: "2" },
+          { id: "b3", type: "badge", text: "3" },
+        ],
+        cues: [
+          { at: 0, subject: "b1", action: "enter" },
+          { at: 1, subject: "b2", action: "enter" },
+        ],
+      },
+      {
+        id: "sc02-b",
+        layout: "split",
+        duration: 10,
+        goal: "b",
+        entities: [
+          { id: "title", type: "text", text: "T" },
+          { id: "x1", type: "badge", text: "1" },
+          { id: "x2", type: "progress", text: "50%" },
+        ],
+        cues: [
+          { at: 0, subject: "x1", action: "enter", easing: "ease_out_cubic" },
+          { at: 2, subject: "x2", action: "enter", easing: "ease_out_cubic" },
+          { at: 4, subject: "x1", action: "emphasize", easing: "ease_out_cubic" },
+          { at: 6, subject: "x2", action: "fade", easing: "ease_out_cubic" },
+        ],
+      },
+    ],
+  };
+  const ws = lintStoryboard(noisySb);
+  const hitDup = ws.some((w) => w.includes("连续使用同一构图原型"));
+  const hitMono = ws.some((w) => w.includes("全部为同类型"));
+  const hitDead = ws.some((w) => w.includes("可能出现死帧"));
+  const hitEase = ws.some((w) => w.includes("显式 easing"));
+  check("P7 审美/动效 Lint 命中 4 类风险", hitDup && hitMono && hitDead && hitEase, `warnings=${ws.length}`);
+
+  // P8: 干净异构分镜零 Lint 警告 + strictLint 通过
+  const cleanSb = {
+    version: "0.1",
+    scenes: [
+      {
+        id: "sc01-hero",
+        layout: "hero",
+        duration: 10,
+        goal: "开场",
+        entities: [
+          { id: "title", type: "text", text: "主标题" },
+          { id: "img", type: "image", text: "实拍" },
+          { id: "k1", type: "badge", text: "KPI" },
+          { id: "p1", type: "progress", text: "80%" },
+        ],
+        cues: [
+          { at: 0, subject: "title", action: "enter", easing: "ease_out_cubic" },
+          { at: 2.5, subject: "img", action: "enter", easing: "ease_in_out_cubic" },
+          { at: 5.0, subject: "k1", action: "enter", easing: "ease_out_back" },
+          { at: 7.5, subject: "p1", action: "emphasize", easing: "ease_out_bounce" },
+        ],
+      },
+      {
+        id: "sc02-dash",
+        layout: "dashboard",
+        duration: 6,
+        goal: "指标",
+        entities: [
+          { id: "title", type: "text", text: "性能" },
+          { id: "k2", type: "badge", text: "10G" },
+          { id: "ch", type: "chart", text: "吞吐" },
+        ],
+        cues: [
+          { at: 0, subject: "title", action: "enter", easing: "ease_out_cubic" },
+          { at: 1.5, subject: "k2", action: "enter", easing: "ease_out_back" },
+          { at: 3.0, subject: "ch", action: "enter", easing: "ease_out_quad" },
+        ],
+      },
+    ],
+  };
+  const strictOk = runPlan(cleanSb, { outDir: join(tmp, "clean"), checkOnly: true, strictLint: true });
+  const strictFail = runPlan(noisySb, { outDir: join(tmp, "noisy"), checkOnly: true, strictLint: true });
+  check("P8 strictLint 干净分镜通过且风险分镜拦截", strictOk.ok && strictOk.warnings.length === 0 && !strictFail.ok,
+    `clean=${strictOk.ok}/${strictOk.warnings.length} noisy=${strictFail.ok}/${strictFail.warnings.length}`);
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

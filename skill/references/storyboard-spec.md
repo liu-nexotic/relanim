@@ -2,7 +2,7 @@
 
 > **核心原则**：先定「分镜轴 + 语音轴 + 时间轴」三轴契约，再画关键帧 SVG / 写 DSL；禁止跳过规划直接盲写代码。
 > 本规范覆盖：结构化分镜脚手架（`storyboard.json`）、时间轴调度、`retime` 音画对齐与门禁闭环。
-> 配套规范：素材与审美质量见 [art-direction.md](art-direction.md)；双轨文案、TTS 合成护栏、混流字幕与标准提示词模板见 [voice-and-sync.md](voice-and-sync.md)。
+> 配套规范：素材与审美质量见 [art-direction.md](art-direction.md)；构图原型与素材丰富度见 [layout-and-assets.md](layout-and-assets.md)；动效编排与节拍见 [choreography.md](choreography.md)；视频类别路由与分阶段提示词卡见 [creative-prompts.md](creative-prompts.md)；双轨文案、TTS 合成护栏、混流字幕与标准提示词模板见 [voice-and-sync.md](voice-and-sync.md)。
 
 ---
 
@@ -56,6 +56,7 @@
   "scenes": [
     {
       "id": "sc03a-cpu",
+      "layout": "dashboard",
       "goal": "说明 CPU 核心工艺、核数与算力三项 KPI",
       "narration": "核心规格方面，CPU 采用 6nm 制程工艺……",
       "tts_text": "核心规格方面，CPU 采用 6 纳米制程工艺……",
@@ -87,6 +88,8 @@
 - **数量红线**：单镜 `entities.length <= 24`；`focus === true` 的实体至多 1 个。
 - **语义对齐**：实体声明的 `tone` 必须在 `palette_semantics` 中登记（`"none"` / `"fg"` / `"bg"` 除外）。
 - **引用完备**：`relations`、`cues`、`camera.target` 引用的实体 `id` 必须全部存在于本镜 `entities` 中（`"canvas"` 除外）。
+- **构图原型合法**：可选 `layout` 必须是 `hero` / `split` / `hub` / `annotated` / `dashboard` / `stack` 之一。
+- **审美与节奏 Lint**（默认输出 `⚠` 提示，加 `--strict-lint` 可转硬失败）：检查相邻镜 `layout` 重复、主体 ≥3 全同类型（素材单一）、长镜 `duration > 8s` 节拍稀疏/死窗、多动作单一 `easing`。
 
 ### 3.3 脚手架派生规则
 - **关键帧 SVG**：为每镜生成 `1920×1080` 骨架 SVG（含 `data-canvas`、`data-theme`、`data-ent`、`data-rel` 及基于 `safe_area_bottom` 避让的初始占位框），供人工或 Agent 精修构图。
