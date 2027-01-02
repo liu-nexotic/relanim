@@ -79,11 +79,13 @@ export function autoSide(a, b, role) {
   return dy >= 0 ? "top" : "bottom";
 }
 
-/** 折线走线：水平边进 → 中点竖移 → 水平边出；混合边走一次 L 折 */
+/** 折线走线：水平边进 → 中点竖移 → 水平边出；混合边默认走一次 L 折，若终点落在出发边内侧则先向外引出 stub 避开穿框 */
 export function elbowPoints(p0, s0, p1, s1) {
   const [fx, fy] = p0;
   const [tx, ty] = p1;
+  const STUB = 24;
   const horiz = (s) => s === "left" || s === "right";
+  const dirOf = (s) => (s === "left" || s === "top" ? -1 : 1);
   if (horiz(s0) && horiz(s1)) {
     const mx = (fx + tx) / 2;
     return [[fx, fy], [mx, fy], [mx, ty], [tx, ty]];
@@ -92,8 +94,22 @@ export function elbowPoints(p0, s0, p1, s1) {
     const my = (fy + ty) / 2;
     return [[fx, fy], [fx, my], [tx, my], [tx, ty]];
   }
-  if (horiz(s0)) return [[fx, fy], [tx, fy], [tx, ty]];
-  return [[fx, fy], [fx, ty], [tx, ty]];
+  const d0 = dirOf(s0);
+  const d1 = dirOf(s1);
+  if (horiz(s0)) {
+    const out0 = (tx - fx) * d0 >= 0;
+    const out1 = (fy - ty) * d1 >= 0;
+    if (out0 && out1) return [[fx, fy], [tx, fy], [tx, ty]];
+    const ex = fx + d0 * STUB;
+    const ey = ty + d1 * STUB;
+    return [[fx, fy], [ex, fy], [ex, ey], [tx, ey], [tx, ty]];
+  }
+  const out0 = (ty - fy) * d0 >= 0;
+  const out1 = (fx - tx) * d1 >= 0;
+  if (out0 && out1) return [[fx, fy], [fx, ty], [tx, ty]];
+  const ey = fy + d0 * STUB;
+  const ex = tx + d1 * STUB;
+  return [[fx, fy], [fx, ey], [ex, ey], [ex, ty], [tx, ty]];
 }
 
 const polylineLength = (pts) => {

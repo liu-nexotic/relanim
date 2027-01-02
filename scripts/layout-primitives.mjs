@@ -8,6 +8,7 @@
 //   退出码 0 = 全部通过（正常态一行），1 = 逐条定位
 
 import { compile } from "../packages/layout/index.mjs";
+import { elbowPoints } from "../packages/layout/src/pipeline.mjs";
 
 const TOL = 5e-3;
 const near = (a, b, tol = TOL) => Math.abs(a - b) <= tol;
@@ -301,6 +302,22 @@ run("connects/straight (a:right → b:left)", base(
   const e = res.edges.w;
   return [!!e && e.via === "straight" && e.points.length === 2, `via=${e?.via}，points=${e?.points?.length}`];
 });
+
+/* 12. elbowPoints 混合边防穿框：起点/终点朝向内侧时必须先沿法线向外引出 stub */
+{
+  const cases = [
+    ["top→left 内侧逃逸", [355, 240], "top", [1360, 259], "left", (pts) => pts[1][1] < pts[0][1] && pts[pts.length - 2][0] < pts[pts.length - 1][0]],
+    ["bottom→left 内侧逃逸", [355, 770], "bottom", [1360, 757], "left", (pts) => pts[1][1] > pts[0][1] && pts[pts.length - 2][0] < pts[pts.length - 1][0]],
+    ["right→bottom 内侧逃逸", [100, 100], "right", [300, 150], "bottom", (pts) => pts[1][0] > pts[0][0] && pts[pts.length - 2][1] > pts[pts.length - 1][1]],
+    ["top→left 正常外侧保持 L 折", [355, 240], "top", [600, 100], "left", (pts) => pts.length === 3],
+  ];
+  for (const [name, p0, s0, p1, s1, pred] of cases) {
+    const pts = elbowPoints(p0, s0, p1, s1);
+    const pass = pred(pts);
+    if (pass) oks.push(`${name} ✓ pts=${JSON.stringify(pts)}`);
+    else fails.push(`${name} ✗ pts=${JSON.stringify(pts)}`);
+  }
+}
 
 /* 覆盖性：10 个原语同场出现且不产生 unsupported note */
 run("原语覆盖：10/10 全部产生约束", base(

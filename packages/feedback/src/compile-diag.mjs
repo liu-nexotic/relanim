@@ -91,6 +91,15 @@ export function diagnoseDsl(scene, timeline) {
       for (const [k, v] of refs) if (v !== undefined && !ids.has(v)) push(`${p}/${k}`, label, tag(`引用「${v}」悬空`));
       (r.subjects ?? []).forEach((s, j) => { if (!ids.has(s)) push(`${p}/subjects[${j}]`, label, tag(`引用「${s}」悬空`)); });
       if (r.region !== undefined && !regions.has(r.region)) push(`${p}/region`, label, tag(`区域「${r.region}」未定义`));
+      if (r.primitive === "connects" && isObj(r.params)) {
+        const ALLOW = new Set(["from", "to", "via"]);
+        for (const k of Object.keys(r.params)) {
+          if (!ALLOW.has(k)) {
+            const hint = k === "label" ? "（请写在 subject 实体的 content.label）" : "";
+            push(`${p}/params/${k}`, label, tag(`connects.params 未知字段「${k}」${hint}`));
+          }
+        }
+      }
     });
     // 零绝对坐标：只把**数值型**禁用键当坐标（字符串 "top" 不算，见 verify-dsl.mjs）
     scanCoords(scene, "scene", push);
