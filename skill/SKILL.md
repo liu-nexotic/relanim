@@ -22,8 +22,10 @@ relanim doctor     # node ≥22 · 引擎根 · kiwi.js
 
 ## 工作流（七步，别跳）
 
-0. **规划 —— 多镜/长动画先出分镜、美术与时间轴计划**（读 `references/storyboard-spec.md`、`references/art-direction.md`）
-   先锁定主题、色彩语义表、素材清单与规格、字幕安全区、每镜实体（≤24）与时间轴锚点，再动手生成 SVG/JSON。
+0. **规划 —— 多镜/长动画/配音视频先锁三轴标准**（读 `references/storyboard-spec.md`、`references/voice-and-sync.md`、`references/art-direction.md`）
+   **分镜轴**：锁定主题、`palette_semantics`、素材规格、字幕安全区（`safe_area_bottom: 130`）、每镜 ≤24 实体与唯一 `focus`，经 `relanim plan` 校验；
+   **语音轴**：拆分 `narration`（字幕用）与 `tts_text`（TTS 读法用），串行防跑飞合成并产出 `audio/manifest.json`；
+   **时间轴**：按 `cue` / 句界锚点与实测时长执行 `relanim retime`（`audio + 0.25 + 0.8`），守住因果序与尾帧完整构图。
 1. **起步 —— 拿模板，不要写空白文件**
    ```bash
    relanim new <dir> --template stack|compare|flow|stat [--theme <名>] [--transition <名>]
@@ -76,7 +78,8 @@ relanim doctor     # node ≥22 · 引擎根 · kiwi.js
 | 模板与转场清单、主题、省 token 改法、**出片（gif/mp4）** | `references/templates.md` |
 | 手写 SVG 概念图 → 场景（`data-ent`/`data-rel` 注解） | `references/svg2scene.md` |
 | **长动画**（先出关键单帧定构图，起步自动带动效） | `references/svg2scene.md` §keyframe 模式 |
-| **分镜脚本与时间轴规范**（`storyboard.json` / 音画对齐 `retime`） | `references/storyboard-spec.md` |
+| **分镜脚本与时间轴规范**（`storyboard.json` / `plan` / `retime`） | `references/storyboard-spec.md` |
+| **语音轴、字幕轴与标准提示词**（双轨文案 / `manifest` / 混流对齐） | `references/voice-and-sync.md` |
 | **美术素材收集与整体审美规范**（实拍/图标/配色/留白/动效验收） | `references/art-direction.md` |
 
 ## 命令速查
@@ -111,4 +114,5 @@ relanim vlm <dir> [--frames N] [--all] [--json]  # VLM 验收；本地端点按�
 - [ ] 每个场景 `relanim verify <dir>` 都是 `ok Ne`，没有任何 `C/L/T/K/D` 前缀
 - [ ] 每个场景都有 `out.html`（`relanim compile` 退出码 0）
 - [ ] `scene.json` 里搜不到带数值的 `"x"` / `"y"` / `"px"` / `"width"` / `"height"`
+- [ ] 多镜/配音视频已锁三轴：`relanim plan` 校验通过、双轨文案分离、经 `relanim retime` 对齐且 `relanim fidelity --final --fit --subtitle-safe` 全绿
 - [ ] 关键帧/成片已按 `references/art-direction.md` 完成抽帧审美验收（素材清晰、比例正确、无空洞/溢出、字幕带干净）

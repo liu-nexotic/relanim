@@ -1,7 +1,8 @@
-# 分镜脚本与时间轴制作规范（Storyboard & Timeline Spec）
+# 分镜脚本、时间轴与语音轴规范（Storyboard · Timeline · Voice）
 
-> **核心原则**：先定「叙事分镜 + 时间轴锚点」，再画关键帧 SVG / 写 DSL；禁止跳过分镜直接盲写代码。
-> 本规范包含：分镜文本/结构化脚手架（`storyboard.json`）、时间轴调度规范、音画自动对齐（`retime`）契约与门禁闭环。
+> **核心原则**：先定「分镜轴 + 语音轴 + 时间轴」三轴契约，再画关键帧 SVG / 写 DSL；禁止跳过规划直接盲写代码。
+> 本规范覆盖：结构化分镜脚手架（`storyboard.json`）、时间轴调度、`retime` 音画对齐与门禁闭环。
+> 配套规范：素材与审美质量见 [art-direction.md](art-direction.md)；双轨文案、TTS 合成护栏、混流字幕与标准提示词模板见 [voice-and-sync.md](voice-and-sync.md)。
 
 ---
 
@@ -24,7 +25,7 @@
 每镜在分镜脚本中必须写清以下 6 项：
 
 1. **叙事目标**：本镜只讲清哪 1 个核心结论（避免跨镜剧透或复读）。
-2. **旁白口播（如有）**：逐字稿（含 TTS 读法分隔标记与停顿提示）。
+2. **旁白双轨文案（如有配音）**：`narration`（规范书面/字幕用）与 `tts_text`（TTS 读法与停顿标记，规则见 [voice-and-sync.md](voice-and-sync.md)）。
 3. **构图与实体清单**（≤24e）：列出实体 `id`、`type`、`variant`、`tone`、`icon`、`align`、`data-preserve`；每镜 `data-focus="true"` 至多 1 个；标明开启 `flow: true` 的连线。
 4. **关系约束**：主体对齐、分布、嵌套与 `connects` 起止端口。
 5. **时间轴锚点表（Cue Sheet）**：每个动作与口播关键词句/节拍的对应关系。
@@ -56,7 +57,8 @@
     {
       "id": "sc03a-cpu",
       "goal": "说明 CPU 核心工艺、核数与算力三项 KPI",
-      "narration": "核心规格方面，CPU 采用 6 纳米制程工艺……",
+      "narration": "核心规格方面，CPU 采用 6nm 制程工艺……",
+      "tts_text": "核心规格方面，CPU 采用 6 纳米制程工艺……",
       "entities": [
         { "id": "title", "type": "text", "text": "核心规格 · CPU", "style": { "font_size": "3xl", "weight": "bold" } },
         { "id": "c1", "type": "badge", "text": "6 nm", "tone": "primary", "icon": "chip", "style": { "variant": "card", "align": "left" } },
@@ -107,7 +109,7 @@
 - `camera` 轨在切镜前建议平滑回拉至 `canvas`（`zoom: 1`）或稳态停在主焦点。
 
 ### 4.3 音画自动对齐规范（`retime` 契约）
-有配音场景的时长与轨道对齐必须遵循确定性公式，禁止靠手工盲猜秒数：
+有配音场景的时长与轨道对齐必须遵循确定性公式，禁止靠手工盲猜秒数（双轨文案、防跑飞、`manifest.json` 与字幕标准见 [voice-and-sync.md](voice-and-sync.md)）：
 
 - **总时长公式**：
   $$\text{duration} = \text{audio\_duration} + \text{adelay}\,(0.25\text{s}) + \text{tail\_pad}\,(0.6\text{–}1.0\text{s})$$
