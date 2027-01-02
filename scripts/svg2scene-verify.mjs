@@ -238,6 +238,21 @@ check(
       && Array.isArray(c.svg_box) && c.svg_box[0] === 100 && c.svg_box[2] === 300,
     JSON.stringify({ hasSvg: Boolean(c.svg), svg_box: c.svg_box }),
   );
+  // K12b: keyframe 模式下无 data-bbox（走子形状回填 continue 分支）仍必须保留 data-preserve 矢量
+  const preserveNoBbox = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" data-canvas="16:9">
+    <g data-ent="chip" data-type="rect" data-preserve="true">
+      <rect x="120" y="180" width="320" height="200" rx="12" fill="#0d5c8c"/>
+      <circle cx="280" cy="280" r="36" fill="#ffffff"/>
+    </g>
+  </svg>`;
+  const pNb = svg2scene(preserveNoBbox, { mode: "keyframe" });
+  const cNb = pNb.scene.entities[0]?.content ?? {};
+  check(
+    "K12b [阶段B 修复] keyframe 无 data-bbox 时 data-preserve 仍保留 svg/svg_box",
+    typeof cNb.svg === "string" && cNb.svg.includes('<circle cx="280" cy="280" r="36"')
+      && Array.isArray(cNb.svg_box) && cNb.svg_box[0] === 120 && cNb.svg_box[2] === 320,
+    JSON.stringify({ hasSvg: Boolean(cNb.svg), svg_box: cNb.svg_box }),
+  );
 }
 
 /* --- 输出 --- */

@@ -746,7 +746,11 @@ export function svg2scene(svgText, opts = {}) {
         ...(g?.measured ? { measured: true } : {}),
         ...(isConn && Array.isArray(g?.wire) && g.wire.length >= 2 ? { wire: g.wire } : {}),
       };
-      if (preserveById.has(e.id) && entitiesGeom[e.id].bbox && e.type === "rect") {
+    }
+    // [阶段B 修复] 无论 keyframe 是否经由子形状/measured 回填提前 continue，
+    // 均统一挂载 data-preserve="true" 捕获的内联 SVG 与 svg_box。
+    for (const e of entities) {
+      if (preserveById.has(e.id) && entitiesGeom[e.id]?.bbox && e.type === "rect") {
         const bb = entitiesGeom[e.id].bbox;
         e.content = {
           ...e.content,
