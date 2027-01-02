@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#94a3b8" fill-opacity="0.16"/>
+    </pattern>
+    <linearGradient id="barBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="barCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="barAmber" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 2 L 8 5 L 1 8 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 2 L 8 5 L 1 8 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="420" rx="20" fill="url(#bgGrad)"/>
+  <rect width="1200" height="420" rx="20" fill="url(#dots)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="418.5" rx="19.5" fill="none" stroke="#334155" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="44" y="46" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif" font-size="20" font-weight="800" fill="#f8fafc">relanim 全链路架构 · 从创意规划到确定性交付</text>
+  <text x="1156" y="45" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#38bdf8" letter-spacing="1.2">RELATION-FIRST · DETERMINISTIC · ZERO-COORDINATE DSL</text>
+  <line x1="44" y1="64" x2="1156" y2="64" stroke="#334155" stroke-width="1"/>
+
+  <!-- Stage 1: Planning & Skill -->
+  <g transform="translate(44,96)">
+    <rect width="236" height="236" rx="14" fill="#0f172a" fill-opacity="0.78" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.4"/>
+    <rect width="236" height="6" rx="3" fill="url(#barBlue)"/>
+    <text x="20" y="34" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#38bdf8">STEP 0 · 三轴规划</text>
+    <text x="20" y="58" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="16" font-weight="800" fill="#f8fafc">Skill 提示词与脚手架</text>
+    <rect x="20" y="76" width="196" height="34" rx="8" fill="#1e293b" stroke="#334155"/>
+    <text x="34" y="98" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="600" fill="#e2e8f0">P0–P5 类别路由提示词卡</text>
+    <rect x="20" y="120" width="196" height="34" rx="8" fill="#1e293b" stroke="#334155"/>
+    <text x="34" y="142" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="600" fill="#e2e8f0">storyboard.json · 6 原型</text>
+    <rect x="20" y="164" width="196" height="34" rx="8" fill="#1e293b" stroke="#334155"/>
+    <text x="34" y="186" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="600" fill="#e2e8f0">双轨文案 · manifest.json</text>
+    <text x="20" y="220" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="600" fill="#94a3b8">plan --strict-lint · 审美自检</text>
+  </g>
+
+  <!-- Arrow 1 -->
+  <line x1="286" y1="214" x2="322" y2="214" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+
+  <!-- Stage 2: Ingest & Sync -->
+  <g transform="translate(330,96)">
+    <rect width="236" height="236" rx="14" fill="#0f172a" fill-opacity="0.78" stroke="#818cf8" stroke-opacity="0.55" stroke-width="1.4"/>
+    <rect width="236" height="6" rx="3" fill="#818cf8"/>
+    <text x="20" y="34" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#a5b4fc">STEP 1 · 摄取与对齐</text>
+    <text x="20" y="58" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="16" font-weight="800" fill="#f8fafc">Keyframe &amp; 音画同步</text>
+    <rect x="20" y="76" width="196" height="34" rx="8" fill="#1e293b" stroke="#334155"/>
+    <text x="34" y="98" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="600" fill="#e2e8f0">svg2scene --mode keyframe</text>
+    <rect x="20" y="120" width="196" height="34" rx="8" fill="#1e293b" stroke="#334155"/>
+    <text x="34" y="142" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="600" fill="#e2e8f0">data-preserve / data-wire</text>
+    <rect x="20" y="164" width="196" height="34" rx="8" fill="#1e293b" stroke="#334155"/>
+    <text x="34" y="186" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="600" fill="#e2e8f0">retime (audio+0.25+0.8)</text>
+    <text x="20" y="220" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="600" fill="#94a3b8">句界锚点 · 因果守恒 · 尾帧锁止</text>
+  </g>
+
+  <!-- Arrow 2 -->
+  <line x1="572" y1="214" x2="608" y2="214" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+
+  <!-- Stage 3: Core Deterministic Engine -->
+  <g transform="translate(616,96)">
+    <rect width="268" height="236" rx="14" fill="#0f172a" fill-opacity="0.86" stroke="#22d3ee" stroke-opacity="0.7" stroke-width="1.6"/>
+    <rect width="268" height="6" rx="3" fill="url(#barCyan)"/>
+    <text x="20" y="34" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#22d3ee">CORE · 确定性四层引擎</text>
+    <text x="20" y="58" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="16" font-weight="800" fill="#f8fafc">零绝对坐标 · 纯函数求解</text>
+
+    <rect x="20" y="76" width="228" height="34" rx="8" fill="#0e7490" fill-opacity="0.28" stroke="#22d3ee" stroke-opacity="0.5"/>
+    <text x="34" y="98" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#cffafe">布局层 · Kiwi.js (≈3ms / 30e)</text>
+
+    <rect x="20" y="120" width="228" height="34" rx="8" fill="#1d4ed8" fill-opacity="0.28" stroke="#60a5fa" stroke-opacity="0.5"/>
+    <text x="34" y="142" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#dbeafe">时间轴 · sample(t) + camera</text>
+
+    <rect x="20" y="164" width="228" height="34" rx="8" fill="#047857" fill-opacity="0.28" stroke="#34d399" stroke-opacity="0.5"/>
+    <text x="34" y="186" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#d1fae5">渲染层 · SVG + 32 图标 + flow</text>
+
+    <text x="20" y="220" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="600" fill="#94a3b8">12 实体 · 10 原语 · 11 动作 · 10 缓动</text>
+  </g>
+
+  <!-- Arrow 3 -->
+  <line x1="890" y1="214" x2="926" y2="214" stroke="#34d399" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrGreen)"/>
+
+  <!-- Stage 4: Delivery -->
+  <g transform="translate(934,96)">
+    <rect width="222" height="236" rx="14" fill="#0f172a" fill-opacity="0.78" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.4"/>
+    <rect width="222" height="6" rx="3" fill="url(#barAmber)"/>
+    <text x="20" y="34" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#fbbf24">OUT · 门禁与交付</text>
+    <text x="20" y="58" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="16" font-weight="800" fill="#f8fafc">多形态离线成片</text>
+    <rect x="20" y="76" width="182" height="34" rx="8" fill="#1e293b" stroke="#334155"/>
+    <text x="34" y="98" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="600" fill="#fde68a">单文件离线 HTML</text>
+    <rect x="20" y="120" width="182" height="34" rx="8" fill="#1e293b" stroke="#334155"/>
+    <text x="34" y="142" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="600" fill="#e2e8f0">GIF / MP4 + SRT 字幕</text>
+    <rect x="20" y="164" width="182" height="34" rx="8" fill="#1e293b" stroke="#334155"/>
+    <text x="34" y="186" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="600" fill="#e2e8f0">16:9 &amp; 4:3 双比例封面</text>
+    <text x="20" y="220" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="600" fill="#94a3b8">字幕安全带 y≤930 · 21 道闸门</text>
+  </g>
+
+  <!-- Bottom feedback loop -->
+  <path d="M 750 336 L 750 374 L 162 374 L 162 338" fill="none" stroke="#34d399" stroke-opacity="0.7" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrGreen)"/>
+  <rect x="336" y="358" width="290" height="30" rx="15" fill="#064e3b" stroke="#34d399" stroke-opacity="0.6" stroke-width="1"/>
+  <text x="481" y="378" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#a7f3d0">五通道反馈 (≈10 tok) + JSON Patch 增量闭环</text>
+  <rect x="850" y="358" width="276" height="30" rx="15" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+  <text x="988" y="378" text-anchor="middle" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="600" fill="#cbd5e1">可选 · VLM 渲染验收（本地/云端）</text>
+</svg>

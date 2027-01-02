@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 390" width="1200" height="390">
+  <rect width="1200" height="390" rx="20" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="56" y="42" font-family="Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="18" font-weight="800" fill="#0f172a">内置 32 项矢量图标库（ICON_PATHS · 零外链）</text>
+  <text x="1144" y="41" text-anchor="end" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2563eb">24×24 圆角单线 · 自动随主题配色</text>
+  <g>
+    <rect x="62" y="66" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(110 76) scale(1.167)" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></g>
+    <text x="124" y="120" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">star</text>
+  </g>
+<g>
+    <rect x="198" y="66" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(246 76) scale(1.167)" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></g>
+    <text x="260" y="120" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">check</text>
+  </g>
+<g>
+    <rect x="334" y="66" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(382 76) scale(1.167)" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></g>
+    <text x="396" y="120" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">x</text>
+  </g>
+<g>
+    <rect x="470" y="66" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(518 76) scale(1.167)" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></g>
+    <text x="532" y="120" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">bolt</text>
+  </g>
+<g>
+    <rect x="606" y="66" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(654 76) scale(1.167)" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v2m6-2v2M9 19v2m6-2v2M3 9h2m-2 6h2m14-6h2m-2 6h2M7 5h10a2 2 0 012 2v10a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2zm2 4h6v6H9V9z"/></g>
+    <text x="668" y="120" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">cpu</text>
+  </g>
+<g>
+    <rect x="742" y="66" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(790 76) scale(1.167)" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v2m6-2v2M9 19v2m6-2v2M3 9h2m-2 6h2m14-6h2m-2 6h2M7 5h10a2 2 0 012 2v10a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2zm2 4h6v6H9V9z"/></g>
+    <text x="804" y="120" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">chip</text>
+  </g>
+<g>
+    <rect x="878" y="66" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(926 76) scale(1.167)" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16H6V4zm-2 4h2m-2 4h2m-2 4h2m12-8h2m-2 4h2m-2 4h2M9 8h6v8H9V8z"/></g>
+    <text x="940" y="120" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">memory</text>
+  </g>
+<g>
+    <rect x="1014" y="66" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(1062 76) scale(1.167)" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v4H4V6zm0 8h16v4H4v-4zm3-6h.01M7 16h.01"/></g>
+    <text x="1076" y="120" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">storage</text>
+  </g>
+<g>
+    <rect x="62" y="140" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(110 150) scale(1.167)" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.97 0 9 1.34 9 3s-4.03 3-9 3-9-1.34-9-3 4.03-3 9-3zm9 6c0 1.66-4.03 3-9 3s-9-1.34-9-3m18 6c0 1.66-4.03 3-9 3s-9-1.34-9-3v-6m18 0v6"/></g>
+    <text x="124" y="194" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">database</text>
+  </g>
+<g>
+    <rect x="198" y="140" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(246 150) scale(1.167)" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/></g>
+    <text x="260" y="194" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">shield</text>
+  </g>
+<g>
+    <rect x="334" y="140" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(382 150) scale(1.167)" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14v10H5V11zm3 0V7a4 4 0 018 0v4"/></g>
+    <text x="396" y="194" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">lock</text>
+  </g>
+<g>
+    <rect x="470" y="140" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(518 150) scale(1.167)" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></g>
+    <text x="532" y="194" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">key</text>
+  </g>
+<g>
+    <rect x="606" y="140" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(654 150) scale(1.167)" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a2 2 0 100-4 2 2 0 000 4zm-7 14a2 2 0 100-4 2 2 0 000 4zm14 0a2 2 0 100-4 2 2 0 000 4zM12 5v6m0 0l-6 4m6-4l6 4"/></g>
+    <text x="668" y="194" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">network</text>
+  </g>
+<g>
+    <rect x="742" y="140" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(790 150) scale(1.167)" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h18v5H3v-5zm4 2.5h.01M11 16.5h.01M17 16.5h.01M7 14V9m10 5V9M12 14V6"/></g>
+    <text x="804" y="194" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">router</text>
+  </g>
+<g>
+    <rect x="878" y="140" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(926 150) scale(1.167)" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4V6zm3 4h4m-4 4h4m4-4h2m-2 4h2"/></g>
+    <text x="940" y="194" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">switch</text>
+  </g>
+<g>
+    <rect x="1014" y="140" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(1062 150) scale(1.167)" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v5H4V5zm0 9h16v5H4v-5zm3-6.5h.01M7 16.5h.01"/></g>
+    <text x="1076" y="194" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">server</text>
+  </g>
+<g>
+    <rect x="62" y="214" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(110 224) scale(1.167)" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v10H4V7zm4 4v2m4-2v2m4-2v2"/></g>
+    <text x="124" y="268" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">port</text>
+  </g>
+<g>
+    <rect x="198" y="214" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(246 224) scale(1.167)" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0114.08 0M8.53 16.11a6 6 0 016.95 0M12 20h.01"/></g>
+    <text x="260" y="268" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">wifi</text>
+  </g>
+<g>
+    <rect x="334" y="214" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(382 224) scale(1.167)" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12v9m0-9l-4-4m4 4l4-4M5 5a9.9 9.9 0 0114 0M8 8a5.6 5.6 0 018 0"/></g>
+    <text x="396" y="268" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">antenna</text>
+  </g>
+<g>
+    <rect x="470" y="214" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(518 224) scale(1.167)" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h6m4 0h6M10 9h4v6h-4V9z"/></g>
+    <text x="532" y="268" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">cable</text>
+  </g>
+<g>
+    <rect x="606" y="214" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(654 224) scale(1.167)" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c4-6 8 6 12 0s4 0 6 0"/></g>
+    <text x="668" y="268" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">fiber</text>
+  </g>
+<g>
+    <rect x="742" y="214" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(790 224) scale(1.167)" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/></g>
+    <text x="804" y="268" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">cloud</text>
+  </g>
+<g>
+    <rect x="878" y="214" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(926 224) scale(1.167)" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-9.5 10h19M12 2a15 15 0 014 10 15 15 0 01-4 10 15 15 0 01-4-10 15 15 0 014-10z"/></g>
+    <text x="940" y="268" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">globe</text>
+  </g>
+<g>
+    <rect x="1014" y="214" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(1062 224) scale(1.167)" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6m8 14h8"/></g>
+    <text x="1076" y="268" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">terminal</text>
+  </g>
+<g>
+    <rect x="62" y="288" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(110 298) scale(1.167)" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></g>
+    <text x="124" y="342" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">code</text>
+  </g>
+<g>
+    <rect x="198" y="288" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(246 298) scale(1.167)" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></g>
+    <text x="260" y="342" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">layers</text>
+  </g>
+<g>
+    <rect x="334" y="288" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(382 298) scale(1.167)" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4M3.34 19a10 10 0 1117.32 0"/></g>
+    <text x="396" y="342" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">gauge</text>
+  </g>
+<g>
+    <rect x="470" y="288" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(518 298) scale(1.167)" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></g>
+    <text x="532" y="342" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">activity</text>
+  </g>
+<g>
+    <rect x="606" y="288" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(654 298) scale(1.167)" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 5v5l4 2"/></g>
+    <text x="668" y="342" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">clock</text>
+  </g>
+<g>
+    <rect x="742" y="288" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(790 298) scale(1.167)" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zm11-3a3 3 0 100 6 3 3 0 000-6z"/></g>
+    <text x="804" y="342" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">eye</text>
+  </g>
+<g>
+    <rect x="878" y="288" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(926 298) scale(1.167)" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 6v5m0 4h.01"/></g>
+    <text x="940" y="342" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">alert</text>
+  </g>
+<g>
+    <rect x="1014" y="288" width="124" height="64" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+    <g transform="translate(1062 298) scale(1.167)" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 100-6 3 3 0 000 6zm7.4-2.5a1 1 0 00.2 1.1l.1.1a2 2 0 01-2.8 2.8l-.1-.1a1 1 0 00-1.1-.2 1 1 0 00-.6.9V18a2 2 0 01-4 0v-.1a1 1 0 00-.7-.9 1 1 0 00-1.1.2l-.1.1a2 2 0 01-2.8-2.8l.1-.1a1 1 0 00.2-1.1 1 1 0 00-.9-.6H6a2 2 0 010-4h.1a1 1 0 00.9-.7 1 1 0 00-.2-1.1l-.1-.1a2 2 0 012.8-2.8l.1.1a1 1 0 001.1.2H11a1 1 0 00.6-.9V6a2 2 0 014 0v.1a1 1 0 00.6.9 1 1 0 001.1-.2l.1-.1a2 2 0 012.8 2.8l-.1.1a1 1 0 00-.2 1.1V11a1 1 0 00.9.6H18a2 2 0 010 4h-.1a1 1 0 00-.5.9z"/></g>
+    <text x="1076" y="342" text-anchor="middle" font-family="Inter, Consolas, monospace" font-size="11" font-weight="600" fill="#334155">settings</text>
+  </g>
+</svg>
