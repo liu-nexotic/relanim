@@ -22,8 +22,8 @@ relanim doctor     # node ≥22 · 引擎根 · kiwi.js
 
 ## 工作流（七步，别跳）
 
-0. **规划 —— 多镜/长动画先出分镜与时间轴计划**（读 `references/storyboard-spec.md`）
-   先锁定主题、色彩语义表、字幕安全区、每镜实体清单（≤24）与时间轴锚点，再动手生成 SVG/JSON。
+0. **规划 —— 多镜/长动画先出分镜、美术与时间轴计划**（读 `references/storyboard-spec.md`、`references/art-direction.md`）
+   先锁定主题、色彩语义表、素材清单与规格、字幕安全区、每镜实体（≤24）与时间轴锚点，再动手生成 SVG/JSON。
 1. **起步 —— 拿模板，不要写空白文件**
    ```bash
    relanim new <dir> --template stack|compare|flow|stat [--theme <名>] [--transition <名>]
@@ -77,6 +77,7 @@ relanim doctor     # node ≥22 · 引擎根 · kiwi.js
 | 手写 SVG 概念图 → 场景（`data-ent`/`data-rel` 注解） | `references/svg2scene.md` |
 | **长动画**（先出关键单帧定构图，起步自动带动效） | `references/svg2scene.md` §keyframe 模式 |
 | **分镜脚本与时间轴规范**（`storyboard.json` / 音画对齐 `retime`） | `references/storyboard-spec.md` |
+| **美术素材收集与整体审美规范**（实拍/图标/配色/留白/动效验收） | `references/art-direction.md` |
 
 ## 命令速查
 
@@ -102,6 +103,7 @@ relanim vlm <dir> [--frames N] [--all] [--json]  # VLM 验收；本地端点按�
 - ❌ 一次改五处再验 → ✅ 一次一改，每次 `verify`（≈3 tok）
 - ❌ 把 `--verbose` 的输出当上下文 → ✅ 默认五通道输出就够；verbose 只给人看
 - ❌ 「更好看」就加坐标/绝对数值 → ✅ 改关系、改命名刻度、换主题
+- ❌ 带占位图、水印低清图、彩虹撞色或超高空框出片 → ✅ 按 `references/art-direction.md` 规范收集素材与留白
 - ❌ 报错就重写整个文件 → ✅ 按前缀改一处，或用 `--prev` 出补丁
 
 ## 交付自检
@@ -109,3 +111,4 @@ relanim vlm <dir> [--frames N] [--all] [--json]  # VLM 验收；本地端点按�
 - [ ] 每个场景 `relanim verify <dir>` 都是 `ok Ne`，没有任何 `C/L/T/K/D` 前缀
 - [ ] 每个场景都有 `out.html`（`relanim compile` 退出码 0）
 - [ ] `scene.json` 里搜不到带数值的 `"x"` / `"y"` / `"px"` / `"width"` / `"height"`
+- [ ] 关键帧/成片已按 `references/art-direction.md` 完成抽帧审美验收（素材清晰、比例正确、无空洞/溢出、字幕带干净）

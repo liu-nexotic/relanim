@@ -36,6 +36,7 @@ relanim verify /tmp/scene1 && relanim compile /tmp/scene1 -o /tmp/scene1/out.htm
 | 名称 | 观感 |
 |:---|:---|
 | `relanim-dark`（内置） | 深色蓝紫，默认 |
+| `datasheet-light`（内置） | 浅色工程规格书底，点阵光晕 + 白卡片（实拍测评推荐） |
 | `paper-light` | 米白纸感，衬线 |
 | `neon-night` | 近黑 + 霓虹紫青，投影更重 |
 | `mono-print` | 纯白黑白，零圆角零阴影（打印/论文风） |

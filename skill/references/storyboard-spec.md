@@ -15,7 +15,7 @@
 | **字幕安全区** | 含配音/字幕的视频，内容下边界默认预留底部 `130px`（`y ≤ 950`），或声明 `canvas.safe_area_bottom: 130`。 |
 | **实体红线** | 单镜实体总数 **≤ 24**（含 `connects` 连线，ADR-0033）；`id` 严格匹配 `^[a-z][a-z0-9_-]*$`。超限必须拆镜（总览镜 + 拆解镜）。 |
 | **全片色彩语义表** | 全片锁定单一主题（如 `datasheet-light` / `relanim-dark`），并在分镜开篇定义 Token 语义映射（如 `primary`=核心、`accent`=高速链路、`success`=正常/启用、`danger`=否定/告警、`muted`=未启用），跨镜不得混用。 |
-| **素材与透传策略** | 实拍图在 SVG 中只放 `<image>` 占位，摄取后注入 `data:image/...;base64`；精细插画/芯片封装标 `data-preserve="true"` 透传原生矢量；装饰元素标 `data-decor="true"`。 |
+| **素材与透传策略** | 实拍图在 SVG 中只放 `<image>` 占位，摄取后注入 `data:image/...;base64`；精细插画/芯片封装标 `data-preserve="true"` 透传原生矢量；装饰元素标 `data-decor="true"`。画质、图标清单、留白与审美验收见 [art-direction.md](art-direction.md)。 |
 
 ---
 
