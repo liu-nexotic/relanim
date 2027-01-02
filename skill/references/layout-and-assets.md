@@ -1,7 +1,7 @@
 # 构图原型与素材丰富度规范（Layout & Assets）
 
 > **职责**：解决产物「满屏同款方框、每镜构图雷同、缺乏真实质感」问题。
-> 与 [art-direction.md](art-direction.md)（画质与审美红线）、[choreography.md](choreography.md)（动效节奏）、[creative-prompts.md](creative-prompts.md)（类别路由与提示词卡）配套使用。
+> 与 [art-direction.md](art-direction.md)（画质与审美红线）、[choreography.md](choreography.md)（动效节奏）、[creative-prompts.md](creative-prompts.md)（类别路由与提示词卡）、[cover-and-delivery.md](cover-and-delivery.md)（字幕安全区与双比例封面）配套使用。
 
 ---
 
@@ -73,3 +73,9 @@
 - 底色适配：纯白/浅灰底（配 `datasheet-light` / `paper-light`）或 深色棚拍底（配 `relanim-dark` / `neon-night`）
 - 裁切与比例：建议宽高比 `<如 16:9 / 4:3 / 3:2>`，主体居中并留约 10% 外边距
 ```
+
+---
+
+## 5. 字幕安全区规避硬红线
+
+所有含配音/字幕的 `1920×1080` 镜头统一锁死底部 `130px`（`y > 950`）为字幕专属带，内容实体、连线绕行与图例脚注须控制在 **`y ≤ 930`**（双行字幕 `y ≤ 880`），并经 `relanim fidelity --final --fit --subtitle-safe` 机械验收，细则见 [cover-and-delivery.md](cover-and-delivery.md)。

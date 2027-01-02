@@ -1,7 +1,7 @@
 # 视频类别路由与分阶段提示词卡（Creative Prompts）
 
 > **核心流程**：**先识别视频类别 → 套用对应模板组合 → 按 P1→P4 分阶段产出与打磨**，避免一段笼统提示词同时硬扛分镜、美术、动效与校验。
-> 配套规范：[layout-and-assets.md](layout-and-assets.md)、[choreography.md](choreography.md)、[art-direction.md](art-direction.md)、[voice-and-sync.md](voice-and-sync.md)。
+> 配套规范：[layout-and-assets.md](layout-and-assets.md)、[choreography.md](choreography.md)、[art-direction.md](art-direction.md)、[voice-and-sync.md](voice-and-sync.md)、[cover-and-delivery.md](cover-and-delivery.md)。
 
 ---
 
@@ -53,7 +53,7 @@
   - 强化主次面积比（主视觉 ≥1.6× 次级卡），卡片高度贴合实际文字行数，杜绝超高空白框；
   - 多行参数卡用 `variant: "card"` + `align: "left"` + `Key: Value` 格式，搭配 32 项权威 `ICON_PATHS` 图标；
   - 无实拍图的核心主体用 `<g data-preserve="true">` 绘制克制单线精细矢量（2px 圆头描边，主题语义色，无外链/脚本）；
-  - 底部 `130px`（`y > 950`）完全留空；所有图片保持原图宽高比且长边达标。
+  - 底部 `130px`（`y > 950`，建议主体 `y ≤ 920`）严禁放置任何卡片、脚注、图例或连线绕行拐点；所有图片保持原图宽高比且长边达标。
 - 完成后运行 `relanim svg2scene <svg> --mode keyframe --out <scene_dir>` + `relanim verify <scene_dir>`。
 ```
 
@@ -64,7 +64,7 @@
 - 先按五段节拍审查：Establish → Reveal → Connect/Flow → Spotlight → Resolve；
 - 至少应用 1–2 套匹配本镜的动效配方（聚光灯切换 / 信号流叙事 / 分层揭幕 / 状态反转 / 仪表盘落点）；
 - 按角色分配缓动（容器 `ease_out_cubic`、KPI/徽章 `ease_out_back`、`draw` 用 `ease_out_quad`、`camera`/`move` 用 `ease_in_out_cubic`、`fade`/`color` 用 `ease_in_out_quad`），避免全镜只用一种缓动；
-- 确认长镜（>8s）每 2.5–4.0s 有一次有效视觉变化；同屏唯一主焦点；切镜前 `fade` 复原且 `camera` 回拉 `canvas (zoom: 1)`。
+- 确认长镜（>8s）每 2.5–4.0s 有一次有效视觉变化；同屏唯一主焦点；切镜前 `fade` 复原且 `camera` 回拉 `canvas (zoom: 1)`；确认 `camera` 推镜与 `below` 入场不侵占底部 `130px` 字幕安全带。
 - 若有配音，运行 `relanim retime <dir> --manifest audio/manifest.json --adelay 0.25 --tail 0.8`，再跑 `relanim fidelity <scene_dir> --final --fit --subtitle-safe`。
 ```
 
@@ -78,4 +78,17 @@
 4. **动效与节奏**：`t=0` 是否干净？长镜有无死帧？虚线有无撕裂？切镜前是否归位？
 5. **跨镜一致性**：与上一镜的 `layout` 是否形成变化，同时主题、图标与语义色保持统一？
 输出要求：只针对 ≤3 分维度给出**最小局部修改建议**（SVG 局部调整或 `timeline.json` Patch），禁止无故重写整镜。
+```
+
+### P5 · 成片 16:9 & 4:3 封面生成提示词卡（Antigravity 优先纳米香蕉）
+
+```markdown
+请按 references/cover-and-delivery.md 为本期视频同步生成两张独立构图的高清封面：
+- 生成引擎：在 Antigravity（反重力）中**优先调用 `image-generator`（纳米香蕉 / Nano Banana）**分别生成 `16:9` 与 `4:3` 封面；无生图工具时改用 `relanim` SVG 光栅化回退。
+- 输入锚点：视频类别（按第 1 节配方）、成片主题配色、本片真实参考图路径（硬件/产品/主板，去水印）、真实结构约束（如纯有线无 Wi-Fi 天线、真实端口数量顺序）、实测核心数字。
+- 双比例独立构图（严禁由 16:9 硬裁 4:3）：
+  - `16:9`：左 45% 主标题 + 2–3 个高对比胶囊；右 52% 主视觉；四周留 ≥6% 安全边，右下角避开时长角标。
+  - `4:3`：上 38% 居中主标题+副标；中 46% 主视觉焦点；下 16% 横排 2–3 个标签；四周留 ≥7% 安全边，右下角避开时长角标。
+- 质检红线：生成后逐张打开目检汉字/型号/数值准确性、无水印、无错画硬件特征、无边缘裁切；若文字有轻微变形，改为生无字主视觉底图并叠加清晰矢量文字。
+- 输出命名：`<项目名>_封面_16x9.png` 与 `<项目名>_封面_4x3.png`。
 ```

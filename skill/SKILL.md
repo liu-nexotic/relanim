@@ -26,7 +26,8 @@ relanim doctor     # node ≥22 · 引擎根 · kiwi.js
    **判类套模板**：先按请求识别视频类别（硬件测评/原理科普/数据汇报/发布宣传/文档指南），匹配默认主题、构图轮换序列与动效签名（详见 `references/creative-prompts.md`）；
    **分镜轴**：锁定主题、`palette_semantics`、`layout` 构图原型、异构素材配额、字幕安全区（`safe_area_bottom: 130`）、每镜 ≤24 实体与唯一 `focus`，经 `relanim plan` 校验与审美 Lint；
    **语音轴**：拆分 `narration`（字幕用）与 `tts_text`（TTS 读法用），串行防跑飞合成并产出 `audio/manifest.json`；
-   **时间轴**：按 `cue` / 句界锚点与实测时长执行 `relanim retime`（`audio + 0.25 + 0.8`），按五段节拍编排并守住因果序与尾帧完整构图。
+   **时间轴**：按 `cue` / 句界锚点与实测时长执行 `relanim retime`（`audio + 0.25 + 0.8`），按五段节拍编排并守住因果序、字幕安全带（`y ≤ 930` / 底部 `130px` 留空）与尾帧完整构图。
+   **封面交付**：成片同步出 `16:9` 与 `4:3` 独立构图封面（反重力中优先调用纳米香蕉 `image-generator`，详见 `references/cover-and-delivery.md`）。
 1. **起步 —— 拿模板，不要写空白文件**
    ```bash
    relanim new <dir> --template stack|compare|flow|stat [--theme <名>] [--transition <名>]
@@ -84,7 +85,8 @@ relanim doctor     # node ≥22 · 引擎根 · kiwi.js
 | **美术素材收集与整体审美规范**（实拍/图标/配色/留白/动效验收） | `references/art-direction.md` |
 | **构图原型与素材丰富度**（6 大 `layout` / 异构配额 / 定制矢量） | `references/layout-and-assets.md` |
 | **动效编排与叙事节奏**（5 段节拍 / 配方 / 缓动性格 / 防死帧） | `references/choreography.md` |
-| **视频类别路由与提示词卡**（先判类套模板 / P0–P4 提示词卡） | `references/creative-prompts.md` |
+| **视频类别路由与提示词卡**（先判类套模板 / P0–P5 提示词卡） | `references/creative-prompts.md` |
+| **字幕安全区规避与双比例封面**（`y≤930` / `16:9` & `4:3` / 纳米香蕉优先） | `references/cover-and-delivery.md` |
 
 ## 命令速查
 
@@ -119,4 +121,5 @@ relanim vlm <dir> [--frames N] [--all] [--json]  # VLM 验收；本地端点按�
 - [ ] 每个场景都有 `out.html`（`relanim compile` 退出码 0）
 - [ ] `scene.json` 里搜不到带数值的 `"x"` / `"y"` / `"px"` / `"width"` / `"height"`
 - [ ] 多镜/配音视频已锁三轴：`relanim plan` 校验通过、双轨文案分离、经 `relanim retime` 对齐且 `relanim fidelity --final --fit --subtitle-safe` 全绿
-- [ ] 关键帧/成片已按 `references/art-direction.md` 完成抽帧审美验收（素材清晰、比例正确、无空洞/溢出、字幕带干净）
+- [ ] 关键帧/成片已按 `references/art-direction.md` 完成抽帧审美验收（素材清晰、比例正确、无空洞/溢出、底部 `130px` 字幕带干净无压画）
+- [ ] 需要成片封面时已产出 `16:9` 与 `4:3` 双比例独立封面（反重力优先纳米香蕉），并目检文字准确性与边缘安全区
